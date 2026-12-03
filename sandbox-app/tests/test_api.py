@@ -48,3 +48,9 @@ def test_ingest_csv_round_trip(client):
 def test_ingest_rejects_missing_columns(client):
     r = client.post("/ingest/csv", content="shipment_id,ship_date\nX,2026-01-01\n", headers=A)
     assert r.status_code == 422
+
+
+def test_spend_by_week_covers_all_shipments(client):
+    weeks = client.get("/spend/by-week", headers=A).json()
+    months = client.get("/spend/by-month", headers=A).json()
+    assert sum(w["shipments"] for w in weeks) == sum(m["shipments"] for m in months)

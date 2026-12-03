@@ -48,6 +48,11 @@ def spend_by_month(tenant: str = Depends(current_tenant)) -> list[dict]:
     return _rows(queries.get("spend_by_month"), {"tenant_id": tenant})
 
 
+@app.get("/spend/by-week")
+def spend_by_week(tenant: str = Depends(current_tenant)) -> list[dict]:
+    return _rows(queries.get("spend_by_week"), {"tenant_id": tenant})
+
+
 @app.get("/shipments")
 def list_shipments(limit: int = 50, tenant: str = Depends(current_tenant)) -> list[dict]:
     limit = max(1, min(limit, 500))
