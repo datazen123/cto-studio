@@ -14,7 +14,7 @@ QUERIES: dict[str, str] = {
         FROM shipments
         WHERE tenant_id = $tenant_id
           AND ship_date >= $start_date
-          AND ship_date < $end_date
+          AND ship_date <= $end_date
         GROUP BY carrier
         ORDER BY total_spend DESC
     """,

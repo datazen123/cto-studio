@@ -26,7 +26,7 @@ TOOLS = [
     "Bash(git status:*)", "Bash(git show:*)", "Bash(npm test:*)", "Bash(npm run build:*)",
     "Bash(grep:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(echo:*)",
     "Bash(sed -n:*)", "Bash(find:*)", "Bash(sort:*)", "Bash(true:*)", "Bash(pwd:*)", "Bash(git branch:*)",
-    "Bash(git rev-parse:*)", "Bash(mkdir:*)",
+    "Bash(git rev-parse:*)", "Bash(mkdir:*)", "Bash(timeout:*)",
 ]
 
 PROMPT = """Run the /cto-studio:ship-a-feature skill for GitHub issue #{gh} (backlog file {file}; the file's
@@ -69,7 +69,7 @@ def main() -> None:
            "--output-format", "json", "--permission-mode", "dontAsk", "--allowedTools", *TOOLS,
            "--max-budget-usd", str(a.budget), prompt]
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=5400, check=False)
+    p = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5400, check=False)
     wall = round(time.time() - t0)
     try:
         out = json.loads(p.stdout)

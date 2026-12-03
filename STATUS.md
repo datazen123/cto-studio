@@ -5,6 +5,7 @@ _Last updated: 2026-12-03 by Claude (main session)_
 | Area | State | Note |
 |---|---|---|
 | Shipped | test product (PR 1), studio (PR 2) | open, not merged |
+| Shipped | #2: `/spend/by-carrier` end_date now inclusive | PR body in proof/prs/issue-2.md, not merged |
 | In progress | agent evals; proof run of 12 backlog issues | |
 | Blocked | — | |
 | **Needs a human** | make the repo private; log review minutes per PR | see README |
