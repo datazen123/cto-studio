@@ -89,3 +89,5 @@
 {"ts": "2026-12-03T23:53:13Z", "session": "86d49561-09f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "ls proof/prs 2>&1 | head -3; python3 studio/time/studio_time.py agent --issue 2 --agent code-reviewer --model haiku --to"}
 {"ts": "2026-12-03T23:53:14Z", "session": "86d49561-09f", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
 {"ts": "2026-12-03T23:53:21Z", "session": "86d49561-09f", "event": "PostToolUse", "agent": "main", "tool": "Write", "target": "/home/user/cto-studio/proof/prs/issue-2.md"}
+{"ts": "2026-12-03T23:53:23Z", "session": "86d49561-09f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add STATUS.md proof/prs/issue-2.md studio/ledger.jsonl studio/time && git commit -m \"docs: #2 STATUS and PR body\n\nCo"}
+{"ts": "2026-12-03T23:53:26Z", "session": "86d49561-09f", "event": "Stop", "agent": "main", "tool": "", "target": ""}

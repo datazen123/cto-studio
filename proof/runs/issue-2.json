@@ -1,0 +1,86 @@
+{
+  "issue": 2,
+  "branch": "claude/beautiful-gates-42syje-issue-02",
+  "base": "claude/beautiful-gates-42syje-studio",
+  "orchestrator_model": "sonnet",
+  "is_error": false,
+  "subtype": "success",
+  "cost_usd": 0.2948,
+  "duration_s": 121,
+  "wall_s": 121,
+  "turns": 20,
+  "model_usage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 42,
+      "outputTokens": 8813,
+      "cacheReadInputTokens": 501800,
+      "cacheCreationInputTokens": 41047,
+      "webSearchRequests": 0,
+      "costUSD": 0.2791145,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 398,
+      "cacheCreationEphemeral5mInputTokens": 15645,
+      "cacheCreationEphemeral1hInputTokens": 25402,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 36,
+      "outputTokens": 15403,
+      "cacheReadInputTokens": 176217,
+      "cacheCreationInputTokens": 49520,
+      "webSearchRequests": 0,
+      "costUSD": 0.015657269999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 8385,
+      "cacheCreationEphemeral5mInputTokens": 49520,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01KdXVgfZ1R9Eq8i8wqhMiV1",
+      "tool_input": {
+        "command": "grep -h '^model' studio/agents/*.md; ls studio/agents | head -0; for a in planner test-writer implementer code-reviewer security-reviewer; do echo $a $(grep -m1 '^model' studio/agents/$a.md); done"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01BbzqNhoSRssSvdPUBH8nxR",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && (timeout 170 uv run pytest -q 2>&1 | tail -30); echo; cd /home/user/cto-studio && git log --oneline -5 && git status --short | head",
+        "description": "Run test suite and check git state"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Go18DbjqT5itdewhP7HFfx",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && cat app/queries.py && echo ---ROUTES--- && grep -rn \"spend\\|start_date\\|end_date\\|tenant\" app/*.py | grep -v \"^app/queries.py\" | head -80 && echo ---DB--- && cat app/db.py 2>/dev/null | head -120",
+        "description": "Read queries, routes and db modules"
+      }
+    },
+    {
+      "tool_name": "Read",
+      "tool_use_id": "toolu_011Gqo5HtMLVY7v6P4ZgeG7p",
+      "tool_input": {
+        "file_path": "/home/user/cto-studio/sandbox-app/.env.example"
+      }
+    }
+  ],
+  "commits": [
+    "34ffd45 docs: #2 STATUS and PR body",
+    "51c77b9 fix: #2 make by-carrier end_date inclusive",
+    "804aa9d test: #2 failing tests"
+  ],
+  "diffstat": "6 files changed, 175 insertions(+), 1 deletion(-)",
+  "tests_after": "17 passed, 1 warning in 0.85s",
+  "summary": "The fix is committed on `claude/beautiful-gates-42syje-issue-02`. The full suite shows 17 passed, and `ruff check` and `ruff format --check` are clean. I did not push or open a PR. The PR body is in `proof/prs/issue-2.md`, and `STATUS.md` has a new \"Shipped\" line for #2.\n\nThe cause was `ship_date < $end_date` in `sandbox-app/app/queries.py`, which I changed to `<=`. That is a one-line fix.\n\n- **Verdicts:** code-reviewer returned REQUEST_CHANGES because `STATUS.md` was missing, which I then added. I did not run a second review pass. A minor note that the BigQuery test only checks the `ship_date <=` substring was left as is. Security-reviewer returned PASS.\n- **Tests added:** 4 in `sandbox-app/tests/test_api.py`. Three failed before the fix and one is a tenant-isolation guard.\n- **Human decisions:**\n  - Confirm no second review is needed.\n  - Check the backlog `id: 1` against GitHub issue #2.\n  - Security-reviewer found a high-severity bug outside this diff: `GET /shipments/{id}` has no tenant filter. That needs its own issue and PR."
+}

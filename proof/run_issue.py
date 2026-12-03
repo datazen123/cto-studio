@@ -26,7 +26,7 @@ TOOLS = [
     "Bash(git status:*)", "Bash(git show:*)", "Bash(npm test:*)", "Bash(npm run build:*)",
     "Bash(grep:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(echo:*)",
     "Bash(sed -n:*)", "Bash(find:*)", "Bash(sort:*)", "Bash(true:*)", "Bash(pwd:*)", "Bash(git branch:*)",
-    "Bash(git rev-parse:*)", "Bash(mkdir:*)",
+    "Bash(git rev-parse:*)", "Bash(mkdir:*)", "Bash(timeout:*)",
 ]
 
 PROMPT = """Run the /cto-studio:ship-a-feature skill for GitHub issue #{gh} (backlog file {file}; the file's
