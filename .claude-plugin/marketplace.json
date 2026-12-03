@@ -1,0 +1,14 @@
+{
+  "name": "cto-studio-marketplace",
+  "owner": {
+    "name": "CTO Studio"
+  },
+  "plugins": [
+    {
+      "name": "cto-studio",
+      "source": "./studio",
+      "description": "Subagents, skills and hooks for running a product with AI agents at ~15 human hours a week."
+    }
+  ],
+  "description": "CTO studio: agent workflow for running a product at ~15 human hours a week"
+}

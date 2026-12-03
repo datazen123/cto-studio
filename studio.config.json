@@ -1,0 +1,6 @@
+{
+  "check": "cd sandbox-app && uv run -q ruff check . && uv run -q pytest -q -x",
+  "check_timeout_s": 120,
+  "ledger": "studio/ledger.jsonl",
+  "protected_branches": ["main", "master"]
+}
