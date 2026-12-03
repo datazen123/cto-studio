@@ -156,3 +156,5 @@
 {"ts": "2026-12-03T23:59:10Z", "session": "d8f0025f-95f", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
 {"ts": "2026-12-03T23:59:11Z", "session": "d8f0025f-95f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../proof/prs/issue-3.md ../STATUS.md ../studio"}
 {"ts": "2026-12-03T23:59:12Z", "session": "d8f0025f-95f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -q -m \"docs: #3 PR body and STATUS\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\" -m \"Claude"}
+{"ts": "2026-12-03T23:59:15Z", "session": "d8f0025f-95f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../studio/ledger.jsonl; git commit -q -m \"chore: #3 ledger\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthr"}
+{"ts": "2026-12-03T23:59:17Z", "session": "d8f0025f-95f", "event": "Stop", "agent": "main", "tool": "", "target": ""}
