@@ -24,10 +24,13 @@ TOOLS = [
     "Bash(cd:*)", "Bash(uv run:*)", "Bash(uv sync:*)", "Bash(python3:*)", "Bash(ls:*)",
     "Bash(git add:*)", "Bash(git commit:*)", "Bash(git diff:*)", "Bash(git log:*)",
     "Bash(git status:*)", "Bash(git show:*)", "Bash(npm test:*)", "Bash(npm run build:*)",
-    "Bash(grep:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)",
+    "Bash(grep:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(echo:*)",
+    "Bash(sed -n:*)", "Bash(find:*)", "Bash(sort:*)", "Bash(true:*)", "Bash(pwd:*)", "Bash(git branch:*)",
+    "Bash(git rev-parse:*)", "Bash(mkdir:*)",
 ]
 
-PROMPT = """Run the /cto-studio:ship-a-feature skill for GitHub issue #{gh} (backlog file {file}).
+PROMPT = """Run the /cto-studio:ship-a-feature skill for GitHub issue #{gh} (backlog file {file}; the file's
+`id:` is the backlog number, GitHub issue #{gh} is the one to reference).
 You are already on branch {branch}; its base is {base}. Do not create or switch branches.
 Follow the skill exactly with these local adjustments:
 - Step 7: record every agent call with `python3 studio/time/studio_time.py agent ...`, using --issue {gh} and the
@@ -35,6 +38,11 @@ Follow the skill exactly with these local adjustments:
   reviewer findings, --verdict for reviewer verdicts and --rework on records after a review loop.
 - Step 8: do NOT push or open a PR. Instead write the PR body to proof/prs/issue-{gh}.md and commit it.
 - Update STATUS.md in the same PR (one line under "Shipped" or "Blocked").
+- Call every agent in the FOREGROUND (run_in_background: false) and wait for its result. Do not end your
+  turn while any agent is running.
+- When recording with studio_time.py, --model is the model in that agent's file under studio/agents/.
+- Bash runs in dontAsk mode with an allowlist. If a command is refused, rephrase it with plain
+  commands (cd, uv run, git add/commit/diff/log/status, python3, grep, cat) before giving up.
 Stop when the work is committed. End your reply with a 3-line summary: verdicts, tests added, anything a human must decide.
 """
 
@@ -77,6 +85,7 @@ def main() -> None:
         "is_error": out.get("is_error"), "subtype": out.get("subtype"),
         "cost_usd": round(out.get("total_cost_usd") or 0, 4), "duration_s": round((out.get("duration_ms") or 0) / 1000),
         "wall_s": wall, "turns": out.get("num_turns"), "model_usage": out.get("modelUsage"),
+        "permission_denials": out.get("permission_denials"),
         "commits": commits, "diffstat": stat, "tests_after": tests, "summary": (out.get("result") or "")[-3000:],
     }
     RUNS.mkdir(parents=True, exist_ok=True)
