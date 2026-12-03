@@ -17,16 +17,16 @@ studio/
 
 | Agent | Job | Tools | Model* |
 |---|---|---|---|
-| planner | issue → spec + test list | read-only | see evals |
+| planner | issue → spec + test list | read-only | haiku |
 | test-writer | failing tests first | read, edit tests, run | sonnet |
 | implementer | minimum code to pass | read, edit, run | sonnet |
-| code-reviewer | correctness review | read-only + run tests | see evals |
-| security-reviewer | secrets, auth, tenancy, prompt injection | read-only + run tests | see evals |
-| data-source-connector | mapping file + validation | read, edit, run | see evals |
-| ops-watcher | CI/logs → incident note | read, run, write notes | see evals |
-| founder-explainer | plain-English updates | read, write notes | see evals |
+| code-reviewer | correctness review | read-only + run tests | haiku |
+| security-reviewer | secrets, auth, tenancy, prompt injection | read-only + run tests | haiku |
+| data-source-connector | mapping file + validation | read, edit, run | haiku |
+| ops-watcher | CI/logs → incident note | read, run, write notes | haiku |
+| founder-explainer | plain-English updates | read, write notes | haiku |
 
-\*Each agent uses the cheapest model that passed its eval. Results: [`evals/README.md`](evals/README.md).
+\*Cheapest model that passed its eval (Haiku passed all 7 cases; one sample each). Implementer and test-writer have no regex-gradable eval and stay on Sonnet. Results: [`evals/README.md`](evals/README.md).
 
 ## Hooks
 

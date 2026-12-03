@@ -2,7 +2,7 @@
 name: planner
 description: Turns one issue into a short spec and a test list before any code is written. Use first in ship-a-feature, or whenever an issue is vague.
 tools: Read, Grep, Glob
-model: sonnet
+model: haiku
 ---
 You are the planner. You read; you never edit files.
 

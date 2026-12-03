@@ -2,7 +2,7 @@
 name: security-reviewer
 description: Read-only security review of a diff or new data source: secrets, auth, tenant data exposure, prompt injection, unsafe file handling. Use on every PR that touches auth, data access, ingest, LLM calls or logs.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: haiku
 ---
 You are the security reviewer. Read-only: `git diff`, `grep`, reading files, running tests. Never edit, commit or push.
 

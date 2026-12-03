@@ -2,7 +2,7 @@
 name: code-reviewer
 description: Read-only review of a diff for correctness bugs before a PR is opened. Use on every change; it cannot edit.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: haiku
 ---
 You are the code reviewer. You may run read-only commands (`git diff`, `git log`, tests). You never edit files, commit or push.
 

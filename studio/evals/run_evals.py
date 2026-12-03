@@ -56,7 +56,7 @@ SKIP_DIRS = {".git", ".venv", "node_modules", "docs", ".pytest_cache", ".ruff_ca
 
 
 EVAL_TOOLS = [
-    "Read", "Grep", "Glob", "Bash(uv run:*)", "Bash(cd sandbox-app && uv run:*)", "Bash(git diff:*)",
+    "Read", "Grep", "Glob", "Bash(cd:*)", "Bash(uv run:*)", "Bash(cd sandbox-app && uv run:*)", "Bash(git diff:*)",
     "Bash(git log:*)", "Bash(ls:*)", "Bash(python3 -c:*)",
 ]
 
