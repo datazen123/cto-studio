@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from app import queries
+from app.db import build_connection, reset_conn
 from tests.conftest import A, B
 
 
@@ -18,6 +20,79 @@ def test_spend_by_carrier_totals_match_month_totals(client):
     assert len(carriers) == 3
     assert sum(r["shipments"] for r in carriers) > 0
     assert sum(r["shipments"] for r in months) >= sum(r["shipments"] for r in carriers)
+
+
+def _row(sid, tenant, ship_date, carrier, total):
+    return {
+        "shipment_id": sid,
+        "tenant_id": tenant,
+        "ship_date": ship_date,
+        "carrier": carrier,
+        "service": "Ground",
+        "zone": 5,
+        "is_residential": False,
+        "actual_weight_lb": 1.0,
+        "length_in": 1.0,
+        "width_in": 1.0,
+        "height_in": 1.0,
+        "base_charge": total,
+        "fuel_surcharge": 0,
+        "residential_surcharge": 0,
+        "das_surcharge": 0,
+        "total_charge": total,
+    }
+
+
+def _load_boundary_rows():
+    rows = [
+        _row("a1", "tenant-demo-a", "2026-03-01", "X", "10.00"),
+        _row("a2", "tenant-demo-a", "2026-03-31", "X", "7.50"),
+        _row("a3", "tenant-demo-a", "2026-03-31", "Y", "12.25"),
+        _row("a4", "tenant-demo-a", "2026-02-28", "X", "50.00"),
+        _row("a5", "tenant-demo-a", "2026-04-01", "Y", "99.00"),
+        _row("b1", "tenant-demo-b", "2026-03-15", "X", "1000.00"),
+    ]
+    reset_conn(build_connection(rows))
+
+
+def test_by_carrier_full_month_matches_by_month_row(client):
+    _load_boundary_rows()
+    params = {"start_date": "2026-03-01", "end_date": "2026-03-31"}
+    carriers = {r["carrier"]: r for r in client.get("/spend/by-carrier", params=params, headers=A).json()}
+    assert set(carriers) == {"X", "Y"}
+    assert carriers["X"]["shipments"] == 2
+    assert Decimal(str(carriers["X"]["total_spend"])) == Decimal("17.50")
+    assert carriers["Y"]["shipments"] == 1
+    assert Decimal(str(carriers["Y"]["total_spend"])) == Decimal("12.25")
+
+    months = {r["month"]: r for r in client.get("/spend/by-month", headers=A).json()}
+    march = months["2026-03"]
+    assert march["shipments"] == 3 == sum(r["shipments"] for r in carriers.values())
+    assert Decimal(str(march["total_spend"])) == Decimal("29.75")
+    assert sum(Decimal(str(r["total_spend"])) for r in carriers.values()) == Decimal("29.75")
+
+
+def test_end_date_is_inclusive_for_single_day(client):
+    _load_boundary_rows()
+    params = {"start_date": "2026-03-31", "end_date": "2026-03-31"}
+    rows = client.get("/spend/by-carrier", params=params, headers=A).json()
+    assert sum(r["shipments"] for r in rows) == 2
+    assert sum(Decimal(str(r["total_spend"])) for r in rows) == Decimal("19.75")
+
+
+def test_by_carrier_excludes_other_tenants(client):
+    _load_boundary_rows()
+    params = {"start_date": "2026-03-01", "end_date": "2026-03-31"}
+    rows = client.get("/spend/by-carrier", params=params, headers=B).json()
+    assert len(rows) == 1
+    assert rows[0]["carrier"] == "X"
+    assert rows[0]["shipments"] == 1
+    assert Decimal(str(rows[0]["total_spend"])) == Decimal("1000.00")
+
+
+def test_by_carrier_sql_transpiles_to_bigquery():
+    bq = queries.to_bigquery(queries.get("spend_by_carrier"))
+    assert "ship_date <=" in bq
 
 
 def test_list_shipments_is_tenant_scoped(client):
