@@ -1,0 +1,3 @@
+a183f86 fix: #3 dim weight rounds up
+b8ec632 test: #3 failing tests
+Container restarted mid-run (exit 137) after these commits; no review or record. Discarded and re-run from scratch.
