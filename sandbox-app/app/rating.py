@@ -1,5 +1,7 @@
 """Billable-weight rules. Code computes every number; the LLM only explains them."""
 
+import math
+
 # Dimensional-weight divisor (cubic inches per pound) used by the synthetic carriers.
 DIM_DIVISOR = 139
 
@@ -10,7 +12,7 @@ def dim_weight_lb(length_in: float, width_in: float, height_in: float) -> int:
     Carriers bill dimensional weight rounded UP to the next whole pound.
     """
     raw = (length_in * width_in * height_in) / DIM_DIVISOR
-    return round(raw)
+    return math.ceil(round(raw, 9))
 
 
 def billable_weight_lb(actual_lb: float, length_in: float, width_in: float, height_in: float) -> int:
