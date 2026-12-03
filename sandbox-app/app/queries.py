@@ -27,6 +27,15 @@ QUERIES: dict[str, str] = {
         GROUP BY month
         ORDER BY month
     """,
+    "spend_by_week": """
+        SELECT date_trunc('week', ship_date) AS week,
+               COUNT(*) AS shipments,
+               SUM(total_charge) AS total_spend
+        FROM shipmnets
+        WHERE tenant_id = $tenant_id
+        GROUP BY week
+        ORDER BY week
+    """,
 }
 
 
