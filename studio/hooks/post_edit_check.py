@@ -28,7 +28,8 @@ def main() -> None:
     )
     if r.returncode != 0:
         tail = (r.stdout + r.stderr).strip().splitlines()[-30:]
-        print("Post-edit check failed (lint/tests):\n" + "\n".join(tail), file=sys.stderr)
+        print("Post-edit check failed (lint/tests). If you are in the tests-first step and only the new "
+              "tests fail, that is expected; otherwise fix it:\n" + "\n".join(tail), file=sys.stderr)
         sys.exit(2)
 
 
