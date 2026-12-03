@@ -13,8 +13,34 @@ def test_every_query_transpiles_to_bigquery(name):
     assert "$" not in bq  # named params must become @params
 
 
-def test_dim_weight_example():
-    assert dim_weight_lb(12, 12, 12) >= 12
+def test_dim_weight_rounds_up_example():
+    # 12*12*13 = 1872; 1872/139 = 13.47 -> 14
+    assert dim_weight_lb(12, 12, 13) == 14
+
+
+def test_dim_weight_exact_multiple_is_not_bumped():
+    # 1*1*139 = 139; 139/139 = 1.0 exactly -> 1
+    assert dim_weight_lb(1, 1, 139) == 1
+
+
+def test_dim_weight_exact_multiple_two():
+    # 2*139*1 = 278; 278/139 = 2.0 exactly -> 2
+    assert dim_weight_lb(2, 139, 1) == 2
+
+
+def test_dim_weight_rounds_up_just_above_half():
+    # 12*12*12 = 1728; 1728/139 = 12.43 -> 13
+    assert dim_weight_lb(12, 12, 12) == 13
+
+
+def test_dim_weight_float_dims_no_noise():
+    # 10.0*10.0*13.9 = 1390 (to float noise); 1390/139 = 10 -> 10, not 11
+    assert dim_weight_lb(10.0, 10.0, 13.9) == 10
+
+
+def test_billable_takes_rounded_up_dim():
+    # actual 1.2 -> 2; dim 1872/139 = 13.47 -> 14
+    assert billable_weight_lb(1.2, 12, 12, 13) == 14
 
 
 def test_billable_weight_uses_larger_value():
