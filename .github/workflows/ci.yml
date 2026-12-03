@@ -41,3 +41,12 @@ jobs:
       - run: npm test
       - run: npm run build
 
+
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Studio hook + time-ledger tests
+        run: python3 -m unittest discover -s studio/tests -v
+      - name: Secrets scan (same rules as the pre-commit hook)
+        run: python3 studio/hooks/scan_secrets.py --all
