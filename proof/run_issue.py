@@ -69,7 +69,7 @@ def main() -> None:
            "--output-format", "json", "--permission-mode", "dontAsk", "--allowedTools", *TOOLS,
            "--max-budget-usd", str(a.budget), prompt]
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=5400, check=False)
+    p = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5400, check=False)
     wall = round(time.time() - t0)
     try:
         out = json.loads(p.stdout)

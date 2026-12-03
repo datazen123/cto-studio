@@ -84,7 +84,7 @@ def run(case: dict, model: str, budget: float) -> dict:
     work = blind_copy()
     cmd[3] = str(work / "studio")
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=900, check=False,
+    p = subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=900, check=False,
                        env={**os.environ, "STUDIO_AGENT": case["agent"]})
     shutil.rmtree(work.parent, ignore_errors=True)
     try:

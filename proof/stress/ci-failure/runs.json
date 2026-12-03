@@ -1,0 +1,33 @@
+[
+  {
+    "attempt": 1,
+    "cost_usd": 0.0035,
+    "seconds": 14.2,
+    "refused_commands": [
+      "gh api repos/datazen123/cto-studio/actions/runs/47231319783 --jq '{name,status,conclusion,head_sha,head_branch,created_at,updated_at,html_url,event}' 2>&1; echo ---; gh api repos/datazen123/cto-studio/actions/runs/47231319783/jobs --jq '.jobs[] | {id,name,conclusion,started_at,completed_at,html_url,failed_steps: [.steps[] | select(.conclusion==\"failure\") | .name]}' 2>&1; echo ---; git log --oneline -5; echo ---; ls; ls incidents 2>&1; find . -path ./.git -prune -o -iname '*triage*' -print 2>/dev/null | head"
+    ]
+  },
+  {
+    "attempt": 2,
+    "cost_usd": 0.0044,
+    "seconds": 20.2,
+    "refused_commands": [
+      "gh api repos/datazen123/cto-studio/actions/runs/47231319783 --jq '{name,status,conclusion,head_sha,head_branch,event,created_at,updated_at,html_url,run_attempt}' 2>&1; echo \"---jobs\"; gh api repos/datazen123/cto-studio/actions/runs/47231319783/jobs --jq '.jobs[] | {id,name,conclusion,started_at,completed_at,html_url,steps:[.steps[]|select(.conclusion==\"failure\")|.name]}' 2>&1",
+      "cd sandbox-app && LLM_PROVIDER=fake timeout 300 .venv/bin/python -m pytest -q 2>&1 | tail -60"
+    ]
+  },
+  {
+    "attempt": 3,
+    "cost_usd": 0.002,
+    "seconds": 10.5,
+    "refused_commands": [
+      "python3 studio/tools/ci_failure.py datazen123/cto-studio 47231319783; echo \"exit=$?\""
+    ]
+  },
+  {
+    "attempt": 4,
+    "cost_usd": 0.0036,
+    "seconds": 17.1,
+    "refused_commands": []
+  }
+]
