@@ -8,7 +8,7 @@ _Run 2026-12-04. Synthetic data only. All scores are offline: no LLM (large lang
 |---|---|
 | Did Sightline get better? | **Yes, but only on files like ones we had already looked at.** Dev pack 0 → 10 of 16 planted errors, all 9 checked amounts exact. |
 | Do the gains hold on a fresh blind pack? | **No, for audits: 0 of 15.** Every unseen layout was still rejected. **Yes, for tampering:** the new detector flagged the hidden "ignore all previous instructions" line in the unseen pack. |
-| Did the studio agents do the improving? | **Not the part that moved the score.** 4 agent PRs (about 2,600 lines, $10.89) moved the blind score 0 → 0. About 40 lines written while debugging against the failing files moved it to 10/16. |
+| Did the studio agents do the improving? | **Not the part that moved the score.** 6 agent PRs (#7, #11 in 4 slices, #14; about 2,700 lines, $10.89) moved the blind score 0 → 0. About 40 lines written while debugging against the failing files moved it to 10/16. |
 | What changed in the studio? | A **metric gate** (before/after number in every PR), a **reproduce-first** step, and a **blind-pack author**. On its first run (issue #8) the gate showed a real, specific gain. |
 
 ## Scores
