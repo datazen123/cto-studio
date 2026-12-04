@@ -1,7 +1,6 @@
 {
   "issues_worked": 12,
-  "issues_ci_green_on_github": 9,
-  "issues_green_locally_ci_not_triggered": 3,
+  "issues_ci_green_on_github": 12,
   "model_cost_usd_12_issues": 7.1,
   "model_cost_usd_per_issue": 0.59,
   "agent_minutes_total": 65,
@@ -28,5 +27,6 @@
   "max_review_minutes_per_issue_for_under_15h": 42.5,
   "eval_cases_passed_by_haiku": 7,
   "eval_cases": 7,
-  "logging_period_weeks_planned": 2
+  "logging_period_weeks_planned": 2,
+  "report_date": "2026-12-04"
 }

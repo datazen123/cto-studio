@@ -6,7 +6,7 @@ _Synthetic test product only. Run 2026-12-03/04. All numbers come from `proof/fa
 
 | Question | Answer |
 |---|---|
-| Can agents do the building, testing and reviewing? | **Yes, on this backlog.** 12 of 12 issues reached a reviewed PR with tests: 9 green on GitHub CI, 3 green locally (GitHub didn't start CI for them). |
+| Can agents do the building, testing and reviewing? | **Yes, on this backlog.** 12 of 12 issues reached a reviewed PR with tests, all 12 green on GitHub CI. |
 | What did it cost? | **$7.10** in model spend for 12 issues (**$0.59 each**), plus 65 agent-minutes. The whole proof, including evals and failed attempts, measured **$9.17**. |
 | Is the 15 hours/week claim proven? | **Not yet.** Human review minutes haven't been logged (0 so far). The hours below are **scenarios**. Two weeks of real logging will prove or disprove it. |
 | What decides the hours? | **Human review time per issue.** Agents are not the bottleneck (5.5 min/issue). At 12 issues a week plus 6.5 h of fixed meetings, the week stays **under 15 h if review averages ≤ 42.5 min/issue**. |
@@ -47,7 +47,7 @@ The full per-issue, per-model and eval tables are in [`tables.md`](tables.md).
 | `decide` | 45 decision points: e.g. "should `/ops/metrics` need a key?", "include the CSV-overwrite fix here?" | **Largest share.** These are product and security calls only you can make. |
 | `review` | 4,270 lines over 12 PRs; 5 PRs over 300 lines | Second largest. Fixable: split the large PRs (see "Fix next"). |
 | `fix-agent-mistake` | 2 of 15 issue runs stalled on tool permissions, 1 was cut by a container restart; 2 grader mistakes; a skipped security gate | Low per week once the harness is stable, but not zero. |
-| `talk-to-founder` | [Founder update](founder-update-demo.md) drafted by Haiku for $0.003, numbers checked by code. One overstatement left as-is: it says all 4 security FAILs block shipping, but 2 were pre-existing or later fixed | 15 min/week to edit and send. |
+| `talk-to-founder` | [Founder update](founder-update-demo.md) drafted by Haiku for $0.003, numbers checked by code. One overstatement left as-is: it says all 4 security FAILs need fixes before merge, but #4 lists pre-existing findings fixed in #11, and #11 itself ended PASS | 15 min/week to edit and send. |
 
 ## Stress tests
 
@@ -82,7 +82,7 @@ The full per-issue, per-model and eval tables are in [`tables.md`](tables.md).
 | Strict allowlist + chained shell commands | 2 stalled issue runs, 3 blocked ops-watcher attempts | Plain-command rule in the agent files, one helper script per job, a wider read-only allowlist |
 | Agents self-record their own numbers | Some records list the wrong model | The report uses Claude Code's own cost and usage output; self-records are only used for findings and tests |
 | Grader regexes | 1 false negative, 1 harness fault | Recorded in `manual_overrides.json`; original results kept |
-| GitHub did not start CI on PRs 26–28 | No GitHub check on 3 PRs | Same checks run locally on the cumulative code (green); the report PR re-runs CI on all of it |
+| GitHub CI on PRs 26–28 started about an hour late | Looked like a missing check | Ran the same checks locally meanwhile (green); GitHub later confirmed all 3 green |
 | Container restart mid-run | 1 issue re-run | Runs are per issue and resumable; the interrupted attempt is archived |
 
 ## Not measured

@@ -34,10 +34,9 @@ scenarios = {str(x): round((per_week * x + fixed) / 60, 1) for x in (10, 20, 30,
 
 facts = {
     "issues_worked": len(rs),
-    "issues_ci_green_on_github": sum(1 for c in studio_time.read(studio_time.CI)
-                                     if c["conclusion"] == "success" and (c.get("url") or "").startswith("https")),
-    "issues_green_locally_ci_not_triggered": sum(1 for c in studio_time.read(studio_time.CI)
-                                                 if (c.get("url") or "").startswith("local")),
+    "issues_ci_green_on_github": sum(1 for r in rs if (lc := [c for c in studio_time.read(studio_time.CI)
+                                     if c["issue"] == r["issue"]]) and lc[-1]["conclusion"] == "success"
+                                     and (lc[-1].get("url") or "").startswith("https")),
     "model_cost_usd_12_issues": round(cost, 2),
     "model_cost_usd_per_issue": round(cost / len(rs), 2),
     "agent_minutes_total": round(mins),
@@ -59,5 +58,6 @@ facts = {
     "eval_cases_passed_by_haiku": 7,
     "eval_cases": 7,
     "logging_period_weeks_planned": 2,
+    "report_date": "2026-12-04",
 }
 print(json.dumps(facts, indent=2))

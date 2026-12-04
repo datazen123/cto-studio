@@ -11,7 +11,7 @@ hooks: block secrets · refuse push to main · run tests after edits · log ever
 
 | | |
 |---|---|
-| Issues taken to a reviewed PR | **12 / 12** (9 green on GitHub CI, 3 green locally) |
+| Issues taken to a reviewed PR | **12 / 12**, all green on GitHub CI |
 | Model cost | **$0.59 per issue** · 5.5 agent-minutes per issue |
 | Tests added | 143 |
 | Security review failed on the first pass | 4 / 12 (caught, fixed or blocked) |
