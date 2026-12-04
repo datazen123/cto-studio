@@ -10,7 +10,8 @@ _CENT = Decimal("0.01")
 
 
 def _money(value) -> str:
-    return str(Decimal(str(value)).quantize(_CENT, rounding=ROUND_HALF_UP))
+    text = str(Decimal(str(value)).quantize(_CENT, rounding=ROUND_HALF_UP))
+    return "0.00" if text == "-0.00" else text
 
 
 def _safe_text(value) -> str:

@@ -2,6 +2,7 @@ import csv
 import io
 from decimal import Decimal
 
+from app.csv_export import rows_to_csv
 from app.db import build_connection, reset_conn
 from tests.conftest import A, B
 from tests.test_api import _load_boundary_rows, _row
@@ -88,6 +89,21 @@ def test_csv_escapes_formula_prefixes(client):
     assert set(got) == {"'=2+3", "'+Ops", "'-Ops", "'@Ops"}
     for cells in got.values():
         assert cells == ["1", "5.00", "5.00"]
+
+
+def test_csv_dangerous_carrier_differs_from_json_by_one_apostrophe(client):
+    _load_carriers("=2+3")
+    json_carriers = [r["carrier"] for r in client.get("/spend/by-carrier", params=MARCH, headers=A).json()]
+    assert json_carriers == ["=2+3"]
+    csv_carriers = list(_by_carrier(client))
+    assert csv_carriers == ["'=2+3"]
+    assert csv_carriers[0].removeprefix("'") == json_carriers[0]
+
+
+def test_rows_to_csv_negative_zero_is_normalised():
+    row = {"carrier": "X", "shipments": 1, "total_spend": Decimal("-0.004"), "avg_cost": -0.004}
+    out = list(csv.reader(io.StringIO(rows_to_csv([row]), newline="")))
+    assert out[1] == ["X", "1", "0.00", "0.00"]
 
 
 def test_csv_escapes_tab_and_cr_prefixes(client):
