@@ -5,9 +5,11 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 
 from app import queries
 from app.auth import current_tenant
+from app.csv_export import rows_to_csv
 from app.db import get_conn
 from app.explain import explain
 from app.ingest import IngestError, parse_csv
@@ -41,6 +43,21 @@ def spend_by_carrier(
     return _rows(
         queries.get("spend_by_carrier"),
         {"tenant_id": tenant, "start_date": start_date, "end_date": end_date},
+    )
+
+
+@app.get("/spend/by-carrier.csv")
+def spend_by_carrier_csv(
+    start_date: date = date(2026, 1, 1),
+    end_date: date = date(2026, 12, 31),
+    tenant: str = Depends(current_tenant),
+) -> Response:
+    """Same data as /spend/by-carrier, as a CSV download."""
+    rows = spend_by_carrier(start_date, end_date, tenant)
+    return Response(
+        rows_to_csv(rows),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="spend-by-carrier.csv"'},
     )
 
 
