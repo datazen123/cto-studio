@@ -506,3 +506,5 @@
 {"ts": "2026-12-04T00:16:54Z", "session": "8d99074a-38b", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "cd /home/user/cto-studio/sandbox-app && uv run pytest -q 2>&1 | tail -3; uv run ruff check . 2>&1 | tail -2; uv run ruff"}
 {"ts": "2026-12-04T00:16:54Z", "session": "8d99074a-38b", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "cd /home/user/cto-studio && python3 studio/time/studio_time.py agent --issue 7 --agent code-reviewer --model haiku --tok"}
 {"ts": "2026-12-04T00:17:01Z", "session": "8d99074a-38b", "event": "PostToolUse", "agent": "main", "tool": "Write", "target": "/home/user/cto-studio/proof/prs/issue-7.md"}
+{"ts": "2026-12-04T00:17:03Z", "session": "8d99074a-38b", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add proof/prs/issue-7.md studio/ledger.jsonl studio/time/data && git commit -q -m \"proof: #7 PR body and agent recor"}
+{"ts": "2026-12-04T00:17:05Z", "session": "8d99074a-38b", "event": "Stop", "agent": "main", "tool": "", "target": ""}
