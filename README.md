@@ -17,7 +17,7 @@ hooks: block secrets · refuse push to main · run tests after edits · log ever
 | Security review failed on the first pass | 4 / 12 (caught, fixed or blocked) |
 | Your hours per week | **Not measured yet.** Under 15 h if review ≤ 42.5 min/issue at 12 issues/week |
 
-→ [Proof report](proof/REPORT.md) · [Founder summary](proof/FOUNDER_SUMMARY.md) · [Agent evals](studio/evals/README.md) · [Research and sources](docs/research.md)
+→ [Proof report](proof/REPORT.md) · [Sightline rounds](proof/SIGHTLINE_ROUNDS.md) · [Founder summary](proof/FOUNDER_SUMMARY.md) · [Agent evals](studio/evals/README.md) · [Research and sources](docs/research.md)
 
 ## What's here
 
