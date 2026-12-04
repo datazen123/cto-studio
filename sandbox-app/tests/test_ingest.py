@@ -38,29 +38,25 @@ def _row(sid, base, fuel, resi, das):
             base, fuel, resi, das]  # fmt: skip
 
 
-def _parse_money():
-    return parse_money
-
-
 def test_money_accepts_dollar_and_thousands_separator():
-    assert _parse_money()("$1,234.50", "base_charge") == Decimal("1234.50")
+    assert parse_money("$1,234.50", "base_charge") == Decimal("1234.50")
 
 
 def test_money_accepts_plain_decimal():
-    assert _parse_money()("1234.50", "base_charge") == Decimal("1234.50")
+    assert parse_money("1234.50", "base_charge") == Decimal("1234.50")
 
 
 def test_money_accepts_surrounding_whitespace():
-    assert _parse_money()(" 12.00 ", "base_charge") == Decimal("12.00")
+    assert parse_money(" 12.00 ", "base_charge") == Decimal("12.00")
 
 
 def test_money_accounting_parens_are_negative():
-    assert _parse_money()("(3.95)", "fuel_surcharge") == Decimal("-3.95")
+    assert parse_money("(3.95)", "fuel_surcharge") == Decimal("-3.95")
 
 
 def test_money_rejects_non_numeric_with_column():
     with pytest.raises(IngestError) as exc:
-        _parse_money()("abc", "base_charge")
+        parse_money("abc", "base_charge")
     assert "column base_charge" in str(exc.value)
 
 
@@ -91,13 +87,13 @@ def test_ingest_credit_reduces_total(client):
 
 
 def test_money_leading_minus_is_negative():
-    assert _parse_money()("-3.95", "fuel_surcharge") == Decimal("-3.95")
+    assert parse_money("-3.95", "fuel_surcharge") == Decimal("-3.95")
 
 
-@pytest.mark.parametrize("raw", ["1,23", "12.345", "", "()", "$ 12.00"])
+@pytest.mark.parametrize("raw", ["1,23", "12.345", "", "()", "$ 12.00", "(-3.95)", "+12.00", ".50", "5."])
 def test_money_rejects_malformed(raw):
     with pytest.raises(IngestError) as exc:
-        _parse_money()(raw, "base_charge")
+        parse_money(raw, "base_charge")
     assert "column base_charge" in str(exc.value)
 
 

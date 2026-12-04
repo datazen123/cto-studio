@@ -35,8 +35,9 @@ _MONEY_RE = re.compile(r"-?\$?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?")
 def parse_money(raw: str, column: str) -> Decimal:
     s = raw.strip()
     neg = s.startswith("(") and s.endswith(")")
-    m = _MONEY_RE.fullmatch(s[1:-1].strip() if neg else s)
-    if not m:
+    inner = s[1:-1].strip() if neg else s
+    m = _MONEY_RE.fullmatch(inner)
+    if not m or (neg and inner.startswith("-")):
         raise IngestError(f"column {column}: invalid money value")
     value = Decimal((m.group(1) + (m.group(2) or "")).replace(",", ""))
     return -value if neg or s.startswith("-") else value
