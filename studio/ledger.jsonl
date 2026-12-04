@@ -897,3 +897,6 @@
 {"ts": "2026-12-04T00:45:26Z", "session": "a5521482-6ae", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "python3 ../studio/time/studio_time.py agent --issue 10 --agent security-reviewer --model haiku --tokens 33905 --seconds "}
 {"ts": "2026-12-04T00:45:28Z", "session": "a5521482-6ae", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
 {"ts": "2026-12-04T00:45:39Z", "session": "a5521482-6ae", "event": "PostToolUse", "agent": "main", "tool": "Write", "target": "/home/user/cto-studio/proof/prs/issue-10.md"}
+{"ts": "2026-12-04T00:45:40Z", "session": "a5521482-6ae", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../STATUS.md ../proof/prs/issue-10.md ../studio/ledger.jsonl ../studio/time"}
+{"ts": "2026-12-04T00:45:42Z", "session": "a5521482-6ae", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -q -m \"docs: #10 PR body, STATUS, agent records\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com"}
+{"ts": "2026-12-04T00:45:46Z", "session": "a5521482-6ae", "event": "Stop", "agent": "main", "tool": "", "target": ""}
