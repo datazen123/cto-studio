@@ -84,14 +84,36 @@ def test_under_budget_reports_gap(client):
 
 
 def test_full_past_month_projects_actual_spend(client):
-    # No as_of: today (2026-12-04 or later) is past Nov, so as_of clamps to 2026-11-30 (30 of 30 days).
+    # as_of is the last day of Nov (30 of 30 days); independent of today's date.
     _load(("f1", TENANT_A, "2026-11-03", "6000.00"), ("f2", TENANT_A, "2026-11-30", "15000.00"))
-    body = _budget(client, "2026-11", 25000)
+    body = _budget(client, "2026-11", 25000, "2026-11-30")
     assert body["days_elapsed"] == 30
     assert body["spend_to_date"] == "21000.00"
     assert body["projected_month_end"] == "21000.00"
     assert body["projected_over_by"] == "4000.00"
     assert body["direction"] == "under"
+
+
+def test_run_rate_tie_rounds_half_up(client):
+    # 0.05 * 30 / 12 = 0.125 exactly -> half-up 0.13 (half-even would give 0.12)
+    _load(("h1", TENANT_A, "2026-11-12", "0.05"))
+    body = _budget(client, "2026-11", 25000, "2026-11-12")
+    assert body["days_elapsed"] == 12
+    assert body["projected_month_end"] == "0.13"
+
+
+def test_budget_rejects_year_zero_month(client):
+    params = {"month": "0000-01", "budget": 100, "as_of": "2026-11-10"}
+    r = client.get("/budget", params=params, headers=A)
+    assert r.status_code == 422, r.status_code
+
+
+def test_budget_rejects_as_of_before_month_start(client):
+    _load(("b1", TENANT_A, "2026-11-10", "100.00"))
+    params = {"month": "2026-12", "budget": 100, "as_of": "2026-11-30"}
+    for path in ("/budget", "/budget/explain"):
+        r = client.get(path, params=params, headers=A)
+        assert r.status_code == 422, (path, r.status_code, r.text)
 
 
 def test_projection_excludes_shipments_after_as_of(client):

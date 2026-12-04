@@ -23,8 +23,6 @@ def elapsed_days(year: int, month: int, as_of: date) -> int:
 
 def project_month_end(spend: Decimal, elapsed: int, total_days: int) -> Decimal:
     """spend * total_days / elapsed (multiply first), rounded half up to cents."""
-    if elapsed <= 0:
-        return Decimal("0.00")
     return (spend * total_days / elapsed).quantize(CENT, rounding=ROUND_HALF_UP)
 
 

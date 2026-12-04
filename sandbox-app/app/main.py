@@ -146,7 +146,7 @@ def spend_explain(
     return {"facts": facts, **explain(facts, get_provider())}
 
 
-Month = Annotated[str, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
+Month = Annotated[str, Query(pattern=r"^(\d{3}[1-9]|\d{2}[1-9]0|\d[1-9]00|[1-9]000)-(0[1-9]|1[0-2])$")]
 Budget = Annotated[Decimal, Query(gt=0, max_digits=14, decimal_places=2)]
 
 
@@ -154,6 +154,8 @@ def _budget_facts(month: str, budget: Decimal, as_of: date | None, tenant: str) 
     year, mon = int(month[:4]), int(month[5:])
     as_of = as_of or date.today()
     start = date(year, mon, 1)
+    if as_of < start:
+        raise HTTPException(status_code=422, detail="as_of is before the start of month")
     end = min(as_of, date(year, mon, budget_mod.days_in_month(year, mon)))
     rows = spend_by_carrier(start, end, tenant)
     spend = sum((Decimal(r["total_spend"]) for r in rows), Decimal("0"))
