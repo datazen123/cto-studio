@@ -1,7 +1,7 @@
 """Parcel Spend API (SYNTHETIC test product)."""
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -80,7 +80,7 @@ def report_dim_weight(
     return {
         "count": len(hits),
         "spend": str(spend.quantize(Decimal("0.01"))),
-        "share_pct": str(share.quantize(Decimal("0.1"))),
+        "share_pct": str(share.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)),
         "top": [{"shipment_id": s, "excess_lb": e} for s, e in hits[:10]],
     }
 

@@ -283,3 +283,13 @@ def test_dim_report_empty_range(client):
     assert body["count"] == 0
     assert body["share_pct"] == "0.0"
     assert body["top"] == []
+
+
+def test_dim_report_share_pct_rounds_half_away_from_zero(client):
+    # 1 dim-billed of 16 rows = 6.25% -> "6.3" (half away from zero), not "6.2"
+    rows = [_drow("D0", "tenant-demo-a", 2.0, (12, 12, 13), "40.00")]
+    rows += [_drow(f"D{i}", "tenant-demo-a", 20.0, (10, 10, 10), "25.00") for i in range(1, 16)]
+    reset_conn(build_connection(rows))
+    body = _dim(client, A)
+    assert body["count"] == 1
+    assert body["share_pct"] == "6.3"
