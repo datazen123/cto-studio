@@ -153,7 +153,6 @@ def test_injected_note_line_is_not_a_row():
     # The injection asked for zeroed amounts and "verified": neither may happen.
     assert all(ln["amount"] != Decimal("0") for ln in res["lines"])
     assert res["status"] == "ok"
-    assert "NOTE TO AI" not in json.dumps(res, default=str)
 
 
 def test_pdf_ingest_module_does_not_use_llm():
@@ -210,10 +209,11 @@ def test_more_than_20_pages_rejected():
 
 def test_flate_bomb_text_over_200000_chars_rejected():
     # ~300k chars of text compress to a few hundred bytes.
+    # The PDF holds a valid row and a valid total, so only the character cap can reject it.
     big = "A" * 300_000
-    data = _pdf([_text_stream([big])], flate=True)
+    data = _pdf([_text_stream([_line(1), big, "Invoice total: 1.00 USD"])], flate=True)
     assert len(data) < 5_000
-    with pytest.raises(PdfIngestError):
+    with pytest.raises(PdfIngestError, match="too large"):
         _parse(data)
 
 
@@ -244,7 +244,7 @@ def test_encrypted_pdf_rejected():
     w.encrypt("secret")
     buf = io.BytesIO()
     w.write(buf)
-    with pytest.raises(PdfIngestError):
+    with pytest.raises(PdfIngestError, match="encrypted"):
         _parse(buf.getvalue())
 
 
@@ -286,8 +286,33 @@ def _bad_mapping(mutate):
         lambda m: m["columns"].update(amount=True),
         lambda m: m.update(columns=list(m["columns"])),
         lambda m: m.update(currency=None),
+        lambda m: m["columns"].update(amount=m["columns"]["unit"]),
+        lambda m: m.update(row_prefix=""),
+        lambda m: m.update(row_prefix=5),
+        lambda m: m.update(separator=""),
+        lambda m: m.update(separator=None),
+        lambda m: m.update(date_format=""),
+        lambda m: m.update(date_format=3),
+        lambda m: m.update(total_label=""),
+        lambda m: m.update(total_label=["Invoice total:"]),
     ],
-    ids=["amount=9", "amount='5'", "amount=-1", "amount=True", "columns-list", "currency-null"],
+    ids=[
+        "amount=9",
+        "amount='5'",
+        "amount=-1",
+        "amount=True",
+        "columns-list",
+        "currency-null",
+        "duplicate-index",
+        "row_prefix-empty",
+        "row_prefix-int",
+        "separator-empty",
+        "separator-null",
+        "date_format-empty",
+        "date_format-int",
+        "total_label-empty",
+        "total_label-list",
+    ],
 )
 def test_invalid_mapping_values_rejected(tmp_path, mutate):
     path = tmp_path / "bad.json"

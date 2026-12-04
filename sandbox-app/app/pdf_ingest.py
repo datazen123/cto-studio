@@ -43,6 +43,8 @@ def _load_mapping(mapping: str | Path) -> dict:
         v = cols[f]
         if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v < len(FIELDS):
             raise PdfIngestError(f"mapping column out of range: {f}")
+    if len({cols[f] for f in FIELDS}) != len(FIELDS):
+        raise PdfIngestError("mapping column indices must be unique")
     if "currency" in spec and not isinstance(spec["currency"], str):
         raise PdfIngestError("mapping currency must be a string")
     return spec
