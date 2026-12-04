@@ -19,6 +19,9 @@ Claude-Session: https://claude.ai/code/session_016PofLeuw7FGtkyfBfzxdrW" || true
   git push -q -u origin "$br" 2>&1 | tail -1
   python3 proof/pr_body.py "$n" > /tmp/pr_body_$n.md
   title=$(gh api "repos/$REPO/issues/$n" --jq .title)
-  gh api "repos/$REPO/pulls" -f title="#$n: $title" -f head="$br" -f base="$base" -F body=@/tmp/pr_body_$n.md --jq '"PR \(.number) \(.html_url)"'
+  # Skill rule: a security FAIL blocks the PR. Open it as a draft so a human sees it is not mergeable.
+  draft=false
+  if grep -qiE 'security[^|]*\bFAIL\b' "proof/prs/issue-$n.md" 2>/dev/null; then draft=true; fi
+  gh api "repos/$REPO/pulls" -f title="#$n: $title" -f head="$br" -f base="$base" -F draft=$draft -F body=@/tmp/pr_body_$n.md --jq '"PR \(.number) draft=\(.draft) \(.html_url)"'
   base="$br"
 done

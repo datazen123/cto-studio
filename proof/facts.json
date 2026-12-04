@@ -1,0 +1,32 @@
+{
+  "issues_worked": 12,
+  "issues_ci_green_on_github": 12,
+  "model_cost_usd_12_issues": 7.1,
+  "model_cost_usd_per_issue": 0.59,
+  "agent_minutes_total": 65,
+  "agent_minutes_per_issue": 5.5,
+  "tests_added": 143,
+  "tests_passing_at_end": "198 passed, 1 warning in 13.32s",
+  "lines_added": 4270,
+  "prs_over_300_lines": 5,
+  "decisions_raised_for_human": 45,
+  "decisions_per_issue": 3.8,
+  "issues_where_code_review_requested_changes": 9,
+  "issues_where_security_review_failed": 4,
+  "runs_that_stalled_and_needed_a_rerun": 3,
+  "human_minutes_logged": 0,
+  "assumed_issues_per_week": 12,
+  "assumed_fixed_minutes_per_week": 390,
+  "hours_per_week_if_review_minutes_per_issue_is": {
+    "10": 8.5,
+    "20": 10.5,
+    "30": 12.5,
+    "40": 14.5,
+    "50": 16.5
+  },
+  "max_review_minutes_per_issue_for_under_15h": 42.5,
+  "eval_cases_passed_by_haiku": 7,
+  "eval_cases": 7,
+  "logging_period_weeks_planned": 2,
+  "report_date": "2026-12-04"
+}
