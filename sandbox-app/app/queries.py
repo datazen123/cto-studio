@@ -18,6 +18,25 @@ QUERIES: dict[str, str] = {
         GROUP BY carrier
         ORDER BY total_spend DESC
     """,
+    "spend_surcharges": """
+        SELECT carrier,
+               CAST(SUM(base_charge) AS DECIMAL(18, 2)) AS base,
+               CAST(SUM(fuel_surcharge) AS DECIMAL(18, 2)) AS fuel,
+               CAST(SUM(residential_surcharge) AS DECIMAL(18, 2)) AS residential,
+               CAST(SUM(das_surcharge) AS DECIMAL(18, 2)) AS das,
+               CAST(SUM(base_charge + fuel_surcharge + residential_surcharge + das_surcharge)
+                    AS DECIMAL(18, 2)) AS total,
+               CAST(COALESCE(ROUND(
+                   100 * SUM(fuel_surcharge + residential_surcharge + das_surcharge)
+                   / NULLIF(SUM(base_charge + fuel_surcharge + residential_surcharge
+                                + das_surcharge), 0), 1), 0) AS DECIMAL(5, 1)) AS surcharge_share_pct
+        FROM shipments
+        WHERE tenant_id = $tenant_id
+          AND ship_date >= $start_date
+          AND ship_date <= $end_date
+        GROUP BY carrier
+        ORDER BY total DESC
+    """,
     "spend_by_month": """
         SELECT strftime(ship_date, '%Y-%m') AS month,
                COUNT(*) AS shipments,

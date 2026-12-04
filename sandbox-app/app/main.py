@@ -43,6 +43,19 @@ def spend_by_carrier(
     )
 
 
+@app.get("/spend/surcharges")
+def spend_surcharges(
+    start_date: date = date(2026, 1, 1),
+    end_date: date = date(2026, 12, 31),
+    tenant: str = Depends(current_tenant),
+) -> list[dict]:
+    """Charge components per carrier between start_date and end_date (both inclusive)."""
+    return _rows(
+        queries.get("spend_surcharges"),
+        {"tenant_id": tenant, "start_date": start_date, "end_date": end_date},
+    )
+
+
 @app.get("/spend/by-month")
 def spend_by_month(tenant: str = Depends(current_tenant)) -> list[dict]:
     return _rows(queries.get("spend_by_month"), {"tenant_id": tenant})

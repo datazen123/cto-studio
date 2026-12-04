@@ -257,3 +257,74 @@
 {"ts": "2026-12-04T00:04:46Z", "session": "d39b7af1-f3f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add STATUS.md proof/prs/issue-4.md studio/ledger.jsonl studio/time/data/agents.jsonl"}
 {"ts": "2026-12-04T00:04:48Z", "session": "d39b7af1-f3f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -m \"docs: #4 draft PR body, STATUS and agent records\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.co"}
 {"ts": "2026-12-04T00:04:52Z", "session": "d39b7af1-f3f", "event": "Stop", "agent": "main", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:05:02Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Skill", "target": "cto-studio:ship-a-feature", "ok": true}
+{"ts": "2026-12-04T00:05:03Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git status --short | head; git branch --show-current; cat sandbox-app/backlog/04-feat-surcharge-breakdown.md; cat STATUS"}
+{"ts": "2026-12-04T00:05:04Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "grep -H '^model' studio/agents/*.md; git diff studio/ledger.jsonl | head -5; ls sandbox-app/app; cat proof/prs/issue-3.m"}
+{"ts": "2026-12-04T00:05:07Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/backlog/04-feat-surcharge-breakdown.md"}
+{"ts": "2026-12-04T00:05:07Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Glob", "target": "sandbox-app/**/*.py"}
+{"ts": "2026-12-04T00:05:08Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Grep", "target": "queries|by-carrier|by_carrier|surcharge|fuel|residential|das"}
+{"ts": "2026-12-04T00:05:08Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Glob", "target": "sandbox-app/{app,tests}/**/*.{py,sql}"}
+{"ts": "2026-12-04T00:05:09Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/queries.py"}
+{"ts": "2026-12-04T00:05:09Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/main.py"}
+{"ts": "2026-12-04T00:05:10Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/db.py"}
+{"ts": "2026-12-04T00:05:10Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/tests/test_api.py"}
+{"ts": "2026-12-04T00:05:10Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/tests/test_core.py"}
+{"ts": "2026-12-04T00:05:13Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/ingest.py"}
+{"ts": "2026-12-04T00:05:13Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/data/generate.py"}
+{"ts": "2026-12-04T00:05:13Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/tests/conftest.py"}
+{"ts": "2026-12-04T00:05:24Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Glob", "target": "**/STATUS.md"}
+{"ts": "2026-12-04T00:05:24Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/explain.py"}
+{"ts": "2026-12-04T00:05:44Z", "session": "5d31ee9f-5ca", "event": "SubagentStop", "agent": "cto-studio:planner", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:05:44Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:planner"}
+{"ts": "2026-12-04T00:05:46Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "python3 studio/time/studio_time.py agent --issue 5 --agent planner --model haiku --tokens 31380 --seconds 39"}
+{"ts": "2026-12-04T00:05:51Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/tests/test_api.py"}
+{"ts": "2026-12-04T00:05:51Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/tests/test_core.py"}
+{"ts": "2026-12-04T00:05:51Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Glob", "target": "sandbox-app/tests/**"}
+{"ts": "2026-12-04T00:05:55Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Grep", "target": "spend_by_carrier|total_spend"}
+{"ts": "2026-12-04T00:06:03Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Edit", "target": "/home/user/cto-studio/sandbox-app/tests/test_api.py"}
+{"ts": "2026-12-04T00:06:08Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Bash", "target": "cd /home/user/cto-studio/sandbox-app && uv run pytest -q 2>&1 | tail -40; uv run ruff check tests && uv run ruff format "}
+{"ts": "2026-12-04T00:06:13Z", "session": "5d31ee9f-5ca", "event": "SubagentStop", "agent": "cto-studio:test-writer", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:06:13Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:test-writer"}
+{"ts": "2026-12-04T00:06:17Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "python3 studio/time/studio_time.py agent --issue 5 --agent test-writer --model sonnet --tokens 17163 --seconds 23 --test"}
+{"ts": "2026-12-04T00:06:21Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:implementer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/queries.py"}
+{"ts": "2026-12-04T00:06:22Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:implementer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/main.py"}
+{"ts": "2026-12-04T00:06:22Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:implementer", "tool": "Grep", "target": "surcharge"}
+{"ts": "2026-12-04T00:06:24Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:implementer", "tool": "Grep", "target": "DECIMAL|DOUBLE|FLOAT|_charge|_surcharge"}
+{"ts": "2026-12-04T00:06:28Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:implementer", "tool": "Edit", "target": "/home/user/cto-studio/sandbox-app/app/queries.py"}
+{"ts": "2026-12-04T00:06:30Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:implementer", "tool": "Edit", "target": "/home/user/cto-studio/sandbox-app/app/main.py"}
+{"ts": "2026-12-04T00:06:37Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:implementer", "tool": "Bash", "target": "cd /home/user/cto-studio/sandbox-app && uv run pytest -q 2>&1 | tail -15; uv run ruff check . && uv run ruff format --ch"}
+{"ts": "2026-12-04T00:06:42Z", "session": "5d31ee9f-5ca", "event": "SubagentStop", "agent": "cto-studio:implementer", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:06:42Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:implementer"}
+{"ts": "2026-12-04T00:06:48Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Bash", "target": "git log --oneline -5 && git diff HEAD~2 --stat && git diff HEAD~2"}
+{"ts": "2026-12-04T00:07:00Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/queries.py"}
+{"ts": "2026-12-04T00:07:01Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/main.py"}
+{"ts": "2026-12-04T00:07:01Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Grep", "target": "surcharge"}
+{"ts": "2026-12-04T00:07:09Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Grep", "target": "total_charge"}
+{"ts": "2026-12-04T00:07:16Z", "session": "5d31ee9f-5ca", "event": "SubagentStop", "agent": "cto-studio:code-reviewer", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:07:16Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:code-reviewer"}
+{"ts": "2026-12-04T00:07:18Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git status --short && git log --oneline | head -3"}
+{"ts": "2026-12-04T00:07:22Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "cd /home/user/cto-studio/sandbox-app && uv run pytest -q 2>&1 | tail -3"}
+{"ts": "2026-12-04T00:07:23Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "cd /home/user/cto-studio && python3 studio/time/studio_time.py agent --issue 5 --agent implementer --model sonnet --toke"}
+{"ts": "2026-12-04T00:07:26Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add sandbox-app/app studio/ledger.jsonl studio/time/data/agents.jsonl && git commit -q -m \"feat: #5 surcharge breakd"}
+{"ts": "2026-12-04T00:07:31Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Bash", "target": "git log --oneline c6b207e..HEAD && git diff --stat c6b207e..HEAD -- . ':!studio/ledger.jsonl' ':!studio/time' && git dif"}
+{"ts": "2026-12-04T00:07:37Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/main.py"}
+{"ts": "2026-12-04T00:07:38Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/queries.py"}
+{"ts": "2026-12-04T00:07:38Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/tests/test_api.py"}
+{"ts": "2026-12-04T00:07:38Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Grep", "target": "base_charge|fuel_surcharge|CREATE TABLE|ship_date"}
+{"ts": "2026-12-04T00:07:42Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/db.py"}
+{"ts": "2026-12-04T00:07:42Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/data/generate.py"}
+{"ts": "2026-12-04T00:07:44Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:code-reviewer", "tool": "Grep", "target": "total_charge"}
+{"ts": "2026-12-04T00:07:57Z", "session": "5d31ee9f-5ca", "event": "SubagentStop", "agent": "cto-studio:code-reviewer", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:07:57Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:code-reviewer"}
+{"ts": "2026-12-04T00:07:58Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "python3 studio/time/studio_time.py agent --issue 5 --agent code-reviewer --model haiku --tokens 25029 --seconds 27 --ver"}
+{"ts": "2026-12-04T00:08:01Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:security-reviewer", "tool": "Bash", "target": "git diff c6b207e..HEAD --stat && git diff c6b207e..HEAD"}
+{"ts": "2026-12-04T00:08:03Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:security-reviewer", "tool": "Bash", "target": "cd /home/user/cto-studio/sandbox-app && cat -n app/main.py && grep -rn \"def current_tenant\" -A15 app/ && grep -rn \"def _"}
+{"ts": "2026-12-04T00:08:07Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:security-reviewer", "tool": "Grep", "target": "(?i)ignore previous|api[_-]?key\\s*=|secret|password|BEGIN [A-Z ]*PRIVATE"}
+{"ts": "2026-12-04T00:08:08Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "cto-studio:security-reviewer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/config.py"}
+{"ts": "2026-12-04T00:08:13Z", "session": "5d31ee9f-5ca", "event": "SubagentStop", "agent": "cto-studio:security-reviewer", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:08:13Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:security-reviewer"}
+{"ts": "2026-12-04T00:08:15Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "python3 studio/time/studio_time.py agent --issue 5 --agent security-reviewer --model haiku --tokens 22295 --seconds 14 -"}
+{"ts": "2026-12-04T00:08:16Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
+{"ts": "2026-12-04T00:08:22Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Write", "target": "/home/user/cto-studio/proof/prs/issue-5.md"}
+{"ts": "2026-12-04T00:08:24Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add STATUS.md proof/prs/issue-5.md studio/ledger.jsonl studio/time/data/agents.jsonl && git commit -q -m \"docs: #5 P"}
+{"ts": "2026-12-04T00:08:27Z", "session": "5d31ee9f-5ca", "event": "Stop", "agent": "main", "tool": "", "target": ""}
