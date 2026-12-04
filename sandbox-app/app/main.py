@@ -234,9 +234,10 @@ async def ingest_xlsx(
         owners = _rows(queries.get("shipment_owner"), {"shipment_id": r["shipment_id"]})
         if any(o["tenant_id"] != tenant for o in owners):
             rejected.append(
-                {"row": None, "field": "shipment_id", "reason": "shipment id belongs to another tenant"}
+                {"row": r["_row"], "field": "shipment_id", "reason": "shipment id belongs to another tenant"}
             )
         else:
+            r.pop("_row")
             rows.append(r)
     _insert_shipments(rows)
     footer = {k: str(v) if isinstance(v, Decimal) else v for k, v in res["footer"].items()}

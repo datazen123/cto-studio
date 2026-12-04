@@ -265,3 +265,56 @@ def test_mapping_constants_money_or_unknown_rejected(key):
     m["constants"][key] = "1.00"
     with pytest.raises(IngestError, match="constants"):
         load_xlsx(m, b"", TENANT_A)
+
+
+def test_mapping_missing_required_column_rejected():
+    m = _mapping()
+    del m["columns"]["zone"]
+    with pytest.raises(IngestError, match="mapping missing required column: zone"):
+        load_xlsx(m, b"", TENANT_A)
+
+
+def _single(idx, value):
+    row = _delta_row("SYNX-9001")
+    row[idx] = value
+    return _load(_workbook([row], footer=None))
+
+
+@pytest.mark.parametrize("v", ["false", "0", "N", "no", False])
+def test_residential_explicit_false_accepted(v):
+    res = _single(4, v)
+    assert res["rejected"] == []
+    assert res["rows"][0]["is_residential"] is False
+
+
+def test_residential_unrecognised_rejected():
+    res = _single(4, "maybe")
+    assert res["rows"] == []
+    assert res["rejected"] == [{"row": 4, "field": "is_residential", "reason": "invalid value"}]
+
+
+def test_zone_fractional_float_rejected():
+    res = _single(3, 5.5)
+    assert res["rows"] == []
+    assert res["rejected"] == [{"row": 4, "field": "zone", "reason": "invalid value"}]
+
+
+def test_zone_integral_float_accepted():
+    assert _single(3, 5.0)["rows"][0]["zone"] == 5
+
+
+def test_money_numeric_over_two_decimals_rejected():
+    res = _single(9, 10.405)
+    assert res["rows"] == []
+    assert res["rejected"] == [{"row": 4, "field": "base_charge", "reason": "invalid money value"}]
+
+
+def test_money_numeric_quantized_to_cents():
+    r = _single(9, 10.4)["rows"][0]
+    assert str(r["base_charge"]) == "10.40"
+
+
+def test_cross_tenant_rejection_carries_row_number(client):
+    client.post(URL, params={"mapping": "carrier_delta"}, content=SAMPLE.read_bytes(), headers=A)
+    r = client.post(URL, params={"mapping": "carrier_delta"}, content=SAMPLE.read_bytes(), headers=B)
+    assert [x["row"] for x in r.json()["rejected"]] == [4, 5, 6, 7]

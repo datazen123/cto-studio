@@ -19,6 +19,8 @@ MAPPINGS_DIR = Path(__file__).resolve().parent.parent / "mappings"
 NAME_RE = re.compile(r"[a-z0-9_]+")
 FLOATS = ["actual_weight_lb", "length_in", "width_in", "height_in"]
 TRUE = {"true", "1", "y", "yes"}
+FALSE = {"false", "0", "n", "no", ""}
+CENT = Decimal("0.01")
 
 
 def _load_mapping(mapping: str | Path | dict) -> dict:
@@ -34,6 +36,9 @@ def _load_mapping(mapping: str | Path | dict) -> dict:
 
 
 def _validate_mapping(spec: dict) -> None:
+    for key in REQUIRED:
+        if key not in spec["columns"] and key not in spec.get("constants", {}):
+            raise IngestError(f"mapping missing required column: {key}")
     for key in spec["columns"]:
         if key not in REQUIRED:
             raise IngestError(f"unknown canonical column: {key}")
@@ -47,12 +52,14 @@ def _validate_mapping(spec: dict) -> None:
 def _money(v: object, field: str) -> Decimal:
     if isinstance(v, bool):
         raise IngestError("invalid money value")
-    if isinstance(v, int):
-        return Decimal(v)
-    if isinstance(v, float):
-        if not math.isfinite(v):
+    if isinstance(v, int | float):
+        if isinstance(v, float) and not math.isfinite(v):
             raise IngestError("invalid money value")
-        return Decimal(repr(v))
+        d = Decimal(repr(v)) if isinstance(v, float) else Decimal(v)
+        q = d.quantize(CENT)
+        if q != d:
+            raise IngestError("invalid money value")
+        return q
     if isinstance(v, str):
         return parse_money(v, field)
     raise IngestError("invalid money value")
@@ -71,6 +78,8 @@ def _convert(field: str, v: object, date_format: str) -> object:
         except ValueError as exc:
             raise IngestError("invalid date") from exc
     if field == "zone":
+        if isinstance(v, float) and not v.is_integer():
+            raise IngestError("invalid value")
         return int(v)  # type: ignore[call-overload]
     if field in FLOATS:
         f = float(v)  # type: ignore[arg-type]
@@ -78,7 +87,12 @@ def _convert(field: str, v: object, date_format: str) -> object:
             raise IngestError("invalid value")
         return f
     if field == "is_residential":
-        return v if isinstance(v, bool) else str(v).strip().lower() in TRUE
+        if isinstance(v, bool):
+            return v
+        t = str(v).strip().lower()
+        if t in TRUE or t in FALSE:
+            return t in TRUE
+        raise IngestError("invalid value")
     return str(v).strip()
 
 
@@ -139,6 +153,7 @@ def load_xlsx(mapping: str | Path | dict, data: bytes, tenant: str) -> dict:
         else:
             out.update(spec.get("constants", {}))
             out["tenant_id"] = tenant
+            out["_row"] = n
             out["total_charge"] = sum((out[k] for k in MONEY), Decimal("0"))
             rows.append(out)
     rows_total = sum((r["total_charge"] for r in rows), Decimal("0"))
