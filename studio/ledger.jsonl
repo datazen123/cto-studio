@@ -254,3 +254,6 @@
 {"ts": "2026-12-04T00:04:42Z", "session": "d39b7af1-f3f", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
 {"ts": "2026-12-04T00:04:45Z", "session": "d39b7af1-f3f", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/proof/prs/issue-4.md"}
 {"ts": "2026-12-04T00:04:45Z", "session": "d39b7af1-f3f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git status --short"}
+{"ts": "2026-12-04T00:04:46Z", "session": "d39b7af1-f3f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add STATUS.md proof/prs/issue-4.md studio/ledger.jsonl studio/time/data/agents.jsonl"}
+{"ts": "2026-12-04T00:04:48Z", "session": "d39b7af1-f3f", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -m \"docs: #4 draft PR body, STATUS and agent records\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.co"}
+{"ts": "2026-12-04T00:04:52Z", "session": "d39b7af1-f3f", "event": "Stop", "agent": "main", "tool": "", "target": ""}
