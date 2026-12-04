@@ -2,6 +2,7 @@
 
 import io
 import json
+import math
 import re
 from datetime import date, datetime
 from decimal import Decimal
@@ -12,7 +13,7 @@ from openpyxl import load_workbook
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.exceptions import InvalidFileException
 
-from app.ingest import MONEY, IngestError, parse_money
+from app.ingest import MONEY, REQUIRED, IngestError, parse_money
 
 MAPPINGS_DIR = Path(__file__).resolve().parent.parent / "mappings"
 NAME_RE = re.compile(r"[a-z0-9_]+")
@@ -32,12 +33,25 @@ def _load_mapping(mapping: str | Path | dict) -> dict:
     return json.loads(mapping.read_text())
 
 
+def _validate_mapping(spec: dict) -> None:
+    for key in spec["columns"]:
+        if key not in REQUIRED:
+            raise IngestError(f"unknown canonical column: {key}")
+    for key in spec.get("constants", {}):
+        if key in MONEY:
+            raise IngestError(f"money column not allowed in constants: {key}")
+        if key not in REQUIRED:
+            raise IngestError(f"unknown canonical column in constants: {key}")
+
+
 def _money(v: object, field: str) -> Decimal:
     if isinstance(v, bool):
         raise IngestError("invalid money value")
     if isinstance(v, int):
         return Decimal(v)
     if isinstance(v, float):
+        if not math.isfinite(v):
+            raise IngestError("invalid money value")
         return Decimal(repr(v))
     if isinstance(v, str):
         return parse_money(v, field)
@@ -59,7 +73,10 @@ def _convert(field: str, v: object, date_format: str) -> object:
     if field == "zone":
         return int(v)  # type: ignore[call-overload]
     if field in FLOATS:
-        return float(v)  # type: ignore[arg-type]
+        f = float(v)  # type: ignore[arg-type]
+        if not math.isfinite(f):
+            raise IngestError("invalid value")
+        return f
     if field == "is_residential":
         return v if isinstance(v, bool) else str(v).strip().lower() in TRUE
     return str(v).strip()
@@ -71,6 +88,7 @@ def _cell(row: tuple, i: int):
 
 def load_xlsx(mapping: str | Path | dict, data: bytes, tenant: str) -> dict:
     spec = _load_mapping(mapping)
+    _validate_mapping(spec)
     try:
         ws = load_workbook(io.BytesIO(data), read_only=True).worksheets[0]
     except (BadZipFile, InvalidFileException, KeyError, IndexError) as exc:
@@ -79,7 +97,9 @@ def load_xlsx(mapping: str | Path | dict, data: bytes, tenant: str) -> dict:
     footer_spec = spec.get("footer")
     footer_raw, footer_found = None, False
     start = spec["header_row"]
-    for n, row in enumerate(ws.iter_rows(min_row=start), start=start):
+    all_rows = list(enumerate(ws.iter_rows(min_row=start), start=start))
+    last_n = max((n for n, r in all_rows if n > start and any(c.value is not None for c in r)), default=None)
+    for n, row in all_rows:
         if n == start:
             headers = {c.value: i for i, c in enumerate(row) if c.value is not None}
             for src in spec["columns"].values():
@@ -88,9 +108,13 @@ def load_xlsx(mapping: str | Path | dict, data: bytes, tenant: str) -> dict:
             continue
         first = _cell(row, 0)
         if footer_spec and first is not None and first.value == footer_spec["label"]:
-            footer_found = True
-            footer_raw = _cell(row, column_index_from_string(footer_spec["column"]) - 1)
-            break
+            if n == last_n:
+                footer_found = True
+                footer_raw = _cell(row, column_index_from_string(footer_spec["column"]) - 1)
+                break
+            reason = "footer label before end of data"
+            rejected.append({"row": n, "field": "shipment_id", "reason": reason})
+            continue
         if all(c.value is None for c in row):
             continue
         out: dict = {}

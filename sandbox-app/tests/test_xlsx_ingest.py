@@ -21,7 +21,7 @@ from openpyxl import Workbook
 
 from app.ingest import IngestError
 from app.xlsx_ingest import load_xlsx
-from tests.conftest import A
+from tests.conftest import A, B
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "samples" / "carrier_delta_invoice_2026-10.xlsx"
 URL = "/ingest/xlsx"
@@ -207,3 +207,61 @@ def test_endpoint_inserts_for_caller_tenant(client):
     assert got.status_code == 200
     assert Decimal(str(got.json()["total_charge"])) == Decimal("17.16")
     assert got.json()["tenant_id"] == TENANT_A
+
+
+def test_endpoint_refuses_shipment_id_owned_by_another_tenant(client):
+    ok = client.post(URL, params={"mapping": "carrier_delta"}, content=SAMPLE.read_bytes(), headers=A)
+    assert ok.status_code == 200
+    before = client.get("/shipments/SYNX-1001", headers=A).json()
+    r = client.post(URL, params={"mapping": "carrier_delta"}, content=SAMPLE.read_bytes(), headers=B)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["rows_ok"] == 0
+    assert len(body["rejected"]) == 4
+    assert {x["reason"] for x in body["rejected"]} == {"shipment id belongs to another tenant"}
+    assert client.get("/shipments/SYNX-1001", headers=A).json() == before
+    assert before["tenant_id"] == TENANT_A
+
+
+def test_endpoint_same_tenant_reupload_still_replaces(client):
+    for _ in range(2):
+        r = client.post(URL, params={"mapping": "carrier_delta"}, content=SAMPLE.read_bytes(), headers=A)
+        assert r.json()["rows_ok"] == 4
+        assert r.json()["rejected"] == []
+
+
+@pytest.mark.parametrize("bad", ["inf", "-inf", "nan"])
+def test_non_finite_float_rejected(bad):
+    row = _delta_row("SYNX-7001")
+    row[5] = bad
+    res = _load(_workbook([row, _delta_row("SYNX-7002")]))
+    assert set(_by_id(res)) == {"SYNX-7002"}
+    assert res["rejected"] == [{"row": 4, "field": "actual_weight_lb", "reason": "invalid value"}]
+
+
+def test_footer_label_mid_data_is_flagged_not_dropped():
+    mid = ["TOTAL"] + [None] * 12
+    res = _load(_workbook([_delta_row("SYNX-8001"), mid, _delta_row("SYNX-8002")]))
+    assert set(_by_id(res)) == {"SYNX-8001", "SYNX-8002"}
+    reason = "footer label before end of data"
+    assert res["rejected"] == [{"row": 5, "field": "shipment_id", "reason": reason}]
+    assert res["footer"]["footer_total"] == Decimal("1289.50")
+
+
+def _mapping():
+    return json.loads((SAMPLE.parent.parent.parent / "mappings" / "carrier_delta.json").read_text())
+
+
+def test_mapping_unknown_canonical_column_rejected():
+    m = _mapping()
+    m["columns"]["bogus_col"] = "Trk No"
+    with pytest.raises(IngestError, match="unknown canonical column"):
+        load_xlsx(m, b"", TENANT_A)
+
+
+@pytest.mark.parametrize("key", ["base_charge", "tenant_id", "bogus_col"])
+def test_mapping_constants_money_or_unknown_rejected(key):
+    m = _mapping()
+    m["constants"][key] = "1.00"
+    with pytest.raises(IngestError, match="constants"):
+        load_xlsx(m, b"", TENANT_A)

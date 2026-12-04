@@ -229,6 +229,15 @@ async def ingest_xlsx(
         res = load_xlsx(mapping, bytes(data), tenant)
     except IngestError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    _insert_shipments(res["rows"])
+    rows, rejected = [], list(res["rejected"])
+    for r in res["rows"]:
+        owners = _rows(queries.get("shipment_owner"), {"shipment_id": r["shipment_id"]})
+        if any(o["tenant_id"] != tenant for o in owners):
+            rejected.append(
+                {"row": None, "field": "shipment_id", "reason": "shipment id belongs to another tenant"}
+            )
+        else:
+            rows.append(r)
+    _insert_shipments(rows)
     footer = {k: str(v) if isinstance(v, Decimal) else v for k, v in res["footer"].items()}
-    return {"rows_ok": res["rows_ok"], "rejected": res["rejected"], "footer": footer}
+    return {"rows_ok": len(rows), "rejected": rejected, "footer": footer}
