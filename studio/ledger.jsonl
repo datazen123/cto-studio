@@ -1204,3 +1204,6 @@
 {"ts": "2026-12-04T01:04:13Z", "session": "4a9476ce-2df", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../STATUS.md ../proof/prs/issue-13.md ../studio/ledger.jsonl ../studio/time"}
 {"ts": "2026-12-04T01:04:14Z", "session": "4a9476ce-2df", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -q -m \"docs: #13 PR body and STATUS\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\" -m \"Claud"}
 {"ts": "2026-12-04T01:04:14Z", "session": "4a9476ce-2df", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git status --short"}
+{"ts": "2026-12-04T01:04:15Z", "session": "4a9476ce-2df", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../studio/ledger.jsonl"}
+{"ts": "2026-12-04T01:04:16Z", "session": "4a9476ce-2df", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -q -m \"chore: #13 ledger\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\" -m \"Claude-Session: "}
+{"ts": "2026-12-04T01:04:20Z", "session": "4a9476ce-2df", "event": "Stop", "agent": "main", "tool": "", "target": ""}
