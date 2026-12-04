@@ -122,7 +122,7 @@ def list_shipments(limit: int = 50, tenant: str = Depends(current_tenant)) -> li
 
 @app.get("/shipments/{shipment_id}")
 def get_shipment(shipment_id: str, tenant: str = Depends(current_tenant)) -> dict:
-    rows = _rows("SELECT * FROM shipments WHERE shipment_id = $sid", {"sid": shipment_id})
+    rows = _rows(queries.get("shipment_by_id"), {"shipment_id": shipment_id, "tenant_id": tenant})
     if not rows:
         raise HTTPException(status_code=404, detail="not found")
     return rows[0]
@@ -188,13 +188,24 @@ def budget_explain(
     return {"facts": facts, **explain(facts, get_provider())}
 
 
+MAX_CSV_BYTES = 5 * 1024 * 1024
+
+
 @app.post("/ingest/csv")
 async def ingest_csv(request: Request, tenant: str = Depends(current_tenant)) -> dict:
-    text = (await request.body()).decode("utf-8-sig")
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_CSV_BYTES:
+            raise HTTPException(status_code=413, detail="file too large")
     try:
-        rows = parse_csv(text, tenant)
-    except IngestError as exc:
+        rows = parse_csv(bytes(data).decode("utf-8-sig"), tenant)
+    except (IngestError, UnicodeDecodeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if rows:
+        ids = sorted({r["shipment_id"] for r in rows})
+        if _rows(queries.get("shipment_ids_owned_by_others"), {"tenant_id": tenant, "shipment_ids": ids}):
+            raise HTTPException(status_code=422, detail="file contains a shipment id that cannot be used")
     _insert_shipments(rows)
     latest = max((r["ship_date"] for r in rows), default=None)
     return {"inserted": len(rows), "latest_ship_date": str(latest) if latest else None}

@@ -1,0 +1,111 @@
+{
+  "issue": 11,
+  "branch": "claude/beautiful-gates-42syje-issue-11",
+  "base": "claude/beautiful-gates-42syje-issue-10",
+  "orchestrator_model": "sonnet",
+  "is_error": false,
+  "subtype": "success",
+  "cost_usd": 0.5394,
+  "duration_s": 342,
+  "wall_s": 343,
+  "turns": 32,
+  "model_usage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 76,
+      "outputTokens": 17505,
+      "cacheReadInputTokens": 1185500,
+      "cacheCreationInputTokens": 68304,
+      "webSearchRequests": 0,
+      "costUSD": 0.5030319999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 982,
+      "cacheCreationEphemeral5mInputTokens": 42624,
+      "cacheCreationEphemeral1hInputTokens": 25680,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 62,
+      "outputTokens": 36793,
+      "cacheReadInputTokens": 433606,
+      "cacheCreationInputTokens": 108827,
+      "webSearchRequests": 0,
+      "costUSD": 0.03634213500000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 22767,
+      "cacheCreationEphemeral5mInputTokens": 108827,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01NCZZkvoD15Vbg2xWFtKgSL",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && grep -n \"shipment_owner\\|shipment_by_id\\|^queries\\|def get\\|QUERIES\" -A6 app/queries.py | head -80; echo ---; grep -n \"_insert_shipments\\|def _rows\\|queries\\b\" -A12 app/main.py | head -120; echo ---; grep -rn \"CREATE TABLE\\|PRIMARY\\|shipments\" app/*.py | grep -i \"create\\|primary\" ; echo ---; cat tests/conftest.py | head -80",
+        "description": "Inspect queries, ingest path, schema and test fixtures"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0151nNaFcE9aRUw923WgTSJe",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && cat app/xlsx_ingest.py | head -150; echo ----; cat tests/conftest.py; echo ----; cat /home/user/cto-studio/sandbox-app/pyproject.toml 2>/dev/null | head -60; echo ----; cd /home/user/cto-studio && git diff claude/beautiful-gates-42syje-issue-10 --stat -- sandbox-app STATUS.md; git log --oneline -3 claude/beautiful-gates-42syje-issue-10",
+        "description": "Read xlsx loader, test fixtures, pyproject, and diff stats"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01R5HY33zbL61THG81Vmparn",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && grep -n \"_insert_shipments\\|def _rows\\|DELETE\\|INSERT\\|def current_tenant\" -A12 app/main.py app/*.py | head -150; echo ---; cat tests/conftest.py | head -60; echo ---; timeout 170 uv run pytest -q 2>&1 | tail -5",
+        "description": "Inspect insert path, helpers, and run test suite"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0145ESeA85pFS9ohoXJrC9Pz",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && grep -n -A6 '\"shipment_owner\"\\|\"dim_weight_rows\"\\|\"list_shipments\"' app/queries.py; sed -n 81,128p app/main.py; echo ----; git -C /home/user/cto-studio show claude/beautiful-gates-42syje-issue-10:sandbox-app/app/main.py | grep -n \"ingest/xlsx\\|shipment_owner\" ; echo ----; (timeout 300 uv run pytest -q 2>&1 | tail -5) ; (timeout 120 uv run ruff check . 2>&1 | tail -3)",
+        "description": "Check remaining read queries, base branch xlsx path, and run tests and lint"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_012jdBVpmJgSHa4AvwPLnhK6",
+      "tool_input": {
+        "command": "python3 studio/time/studio_time.py agent --issue 11 --agent code-reviewer --model haiku --tokens 24154 --seconds 28 --findings 3 --verdict APPROVE --rework && python3 studio/time/studio_time.py agent --issue 11 --agent security-reviewer --model haiku --tokens 27046 --seconds 39 --findings 5 --verdict PASS --rework && sed -i 's/issue #6 session/issue #11 session/' STATUS.md && sed -i 's/seeded tenant leak fixed in #11/seeded tenant leak fixed in #11; CSV id-existence oracle accepted until a human decides on a composite key/' STATUS.md && grep -n \"#11\\|Last updated\" STATUS.md && (cd sandbox-app && uv run pytest -q 2>&1 | tail -2)"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01K3wyDpJizRzZj1986Riqif",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git add STATUS.md proof/prs/issue-11.md studio/time studio/ledger.jsonl && git commit -qm \"docs: #11 PR body and STATUS\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_016PofLeuw7FGtkyfBfzxdrW\" && git status --short && git log --oneline | head -4"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01JTQ9VySmbHr74kmaDe9Gb4",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git add STATUS.md proof/prs/issue-11.md studio/time studio/ledger.jsonl"
+      }
+    }
+  ],
+  "commits": [
+    "64ab31c chore: #11 ledger",
+    "ff0ac80 docs: #11 PR body and STATUS",
+    "2939928 fix: #11 batch ownership check, CSV byte cap, positive tests",
+    "ab8f2db fix: #11 tenant-scope shipment detail and CSV ingest",
+    "96f728b test: #11 failing tests"
+  ],
+  "diffstat": "7 files changed, 290 insertions(+), 6 deletions(-)",
+  "tests_after": "177 passed, 1 warning in 10.52s",
+  "summary": "Issue #11 is fixed and committed on `claude/beautiful-gates-42syje-issue-11`. Nothing was pushed and no PR was opened. The PR body is `proof/prs/issue-11.md`, and the full suite passes (177 tests). Ruff was clean when the implementer last ran it, but I didn't re-run it after the final commits.\n\n- **Verdicts:** Code review went REQUEST_CHANGES, then APPROVE after one rework loop. Security went FAIL, then PASS after the same loop.\n- **Tests added:** 8 in `sandbox-app/tests/test_shipments_tenancy.py`. Two of the first five failed before the fix, as intended.\n- **For a human to decide:**\n  - `shipment_id` is a global primary key, so a tenant can still probe whether another tenant's id exists through CSV ingest. Closing that needs a composite key `(tenant_id, shipment_id)`, which is a migration.\n  - A CSV containing another tenant's id is rejected whole with 422, while xlsx skips just that row. Which behaviour do you want?"
+}
