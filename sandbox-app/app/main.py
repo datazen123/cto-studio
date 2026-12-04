@@ -188,16 +188,23 @@ def budget_explain(
     return {"facts": facts, **explain(facts, get_provider())}
 
 
+MAX_CSV_BYTES = 5 * 1024 * 1024
+
+
 @app.post("/ingest/csv")
 async def ingest_csv(request: Request, tenant: str = Depends(current_tenant)) -> dict:
-    text = (await request.body()).decode("utf-8-sig")
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_CSV_BYTES:
+            raise HTTPException(status_code=413, detail="file too large")
     try:
-        rows = parse_csv(text, tenant)
-    except IngestError as exc:
+        rows = parse_csv(bytes(data).decode("utf-8-sig"), tenant)
+    except (IngestError, UnicodeDecodeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    for r in rows:
-        owners = _rows(queries.get("shipment_owner"), {"shipment_id": r["shipment_id"]})
-        if any(o["tenant_id"] != tenant for o in owners):
+    if rows:
+        ids = sorted({r["shipment_id"] for r in rows})
+        if _rows(queries.get("shipment_ids_owned_by_others"), {"tenant_id": tenant, "shipment_ids": ids}):
             raise HTTPException(status_code=422, detail="file contains a shipment id that cannot be used")
     _insert_shipments(rows)
     latest = max((r["ship_date"] for r in rows), default=None)

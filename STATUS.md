@@ -19,4 +19,4 @@ _Last updated: 2026-12-04 by Claude (issue #6 session)_
 | Blocked | — | |
 | **Needs a human** | make the repo private; log review minutes per PR | see README |
 | CI on main | — | main has only a README |
-| Open security issues | 0 | by design, fixed in the proof run |
+| Open security issues | 2 (#9, #10 blocked PRs) | seeded tenant leak fixed in #11 |

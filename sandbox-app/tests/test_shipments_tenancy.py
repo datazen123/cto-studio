@@ -76,6 +76,19 @@ def test_csv_ingest_refuses_shipment_id_owned_by_other_tenant(client):
     assert got.json()["tenant_id"] == "tenant-demo-a"
 
 
+def test_csv_ingest_allows_own_reupload_and_fresh_id_for_other_tenant(client):
+    _seed_a_1001(client)
+    again = client.post("/ingest/csv", content=_csv(_row("A-1001", "11.00", "0", "0", "0")), headers=A)
+    assert again.status_code == 200, again.text
+    fresh = client.post("/ingest/csv", content=_csv(_row("B-2001", "5.00", "0", "0", "0")), headers=B)
+    assert fresh.status_code == 200, fresh.text
+
+
+def test_csv_ingest_rejects_oversized_body(client):
+    r = client.post("/ingest/csv", content=b"x" * (5 * 1024 * 1024 + 1), headers=A)
+    assert r.status_code == 413, r.text
+
+
 def test_read_routes_never_return_other_tenant_ids(client):
     _seed_a_1001(client)
     for path in ("/shipments", "/spend/by-month", "/reports/dim-weight", "/spend/surcharges"):
