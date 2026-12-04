@@ -122,7 +122,7 @@ def list_shipments(limit: int = 50, tenant: str = Depends(current_tenant)) -> li
 
 @app.get("/shipments/{shipment_id}")
 def get_shipment(shipment_id: str, tenant: str = Depends(current_tenant)) -> dict:
-    rows = _rows("SELECT * FROM shipments WHERE shipment_id = $sid", {"sid": shipment_id})
+    rows = _rows(queries.get("shipment_by_id"), {"shipment_id": shipment_id, "tenant_id": tenant})
     if not rows:
         raise HTTPException(status_code=404, detail="not found")
     return rows[0]
@@ -195,6 +195,10 @@ async def ingest_csv(request: Request, tenant: str = Depends(current_tenant)) ->
         rows = parse_csv(text, tenant)
     except IngestError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    for r in rows:
+        owners = _rows(queries.get("shipment_owner"), {"shipment_id": r["shipment_id"]})
+        if any(o["tenant_id"] != tenant for o in owners):
+            raise HTTPException(status_code=422, detail="file contains a shipment id that cannot be used")
     _insert_shipments(rows)
     latest = max((r["ship_date"] for r in rows), default=None)
     return {"inserted": len(rows), "latest_ship_date": str(latest) if latest else None}
