@@ -1,6 +1,6 @@
 """Issue #12: request logs and /ops/metrics.
 
-Interface these tests expect from the (not yet written) `app.ops` module:
+Interface these tests expect from the `app.ops` module:
   ops.reset()              clear counters, latency samples
   ops.record_latency(ms)   append one latency sample (deque maxlen=1000)
   ops.p95(samples)         nearest-rank p95 of a list of numbers
