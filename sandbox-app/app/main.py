@@ -18,6 +18,7 @@ from app.explain import explain
 from app.ingest import IngestError, parse_csv
 from app.llm import get_provider
 from app.rating import dim_excess_lb
+from app.xlsx_ingest import load_xlsx
 
 app = FastAPI(title="Parcel Spend (synthetic)", version="0.1.0")
 app.add_middleware(
@@ -194,6 +195,12 @@ async def ingest_csv(request: Request, tenant: str = Depends(current_tenant)) ->
         rows = parse_csv(text, tenant)
     except IngestError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _insert_shipments(rows)
+    latest = max((r["ship_date"] for r in rows), default=None)
+    return {"inserted": len(rows), "latest_ship_date": str(latest) if latest else None}
+
+
+def _insert_shipments(rows: list[dict]) -> None:
     conn = get_conn()
     for r in rows:
         cols = list(r)
@@ -202,5 +209,26 @@ async def ingest_csv(request: Request, tenant: str = Depends(current_tenant)) ->
             f"VALUES ({', '.join('?' for _ in cols)})",
             [r[c] for c in cols],
         )
-    latest = max((r["ship_date"] for r in rows), default=None)
-    return {"inserted": len(rows), "latest_ship_date": str(latest) if latest else None}
+
+
+MAX_XLSX_BYTES = 5 * 1024 * 1024
+
+
+@app.post("/ingest/xlsx")
+async def ingest_xlsx(
+    request: Request,
+    mapping: Annotated[str, Query(pattern=r"^[a-z0-9_]+$")],
+    tenant: str = Depends(current_tenant),
+) -> dict:
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_XLSX_BYTES:
+            raise HTTPException(status_code=413, detail="file too large")
+    try:
+        res = load_xlsx(mapping, bytes(data), tenant)
+    except IngestError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _insert_shipments(res["rows"])
+    footer = {k: str(v) if isinstance(v, Decimal) else v for k, v in res["footer"].items()}
+    return {"rows_ok": res["rows_ok"], "rejected": res["rejected"], "footer": footer}
