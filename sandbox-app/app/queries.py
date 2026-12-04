@@ -49,6 +49,11 @@ QUERIES: dict[str, str] = {
           AND ship_date >= $start_date
           AND ship_date <= $end_date
     """,
+    "shipment_owner": """
+        SELECT tenant_id
+        FROM shipments
+        WHERE shipment_id = $shipment_id
+    """,
     "spend_by_month": """
         SELECT strftime(ship_date, '%Y-%m') AS month,
                COUNT(*) AS shipments,

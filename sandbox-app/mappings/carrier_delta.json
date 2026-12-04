@@ -1,0 +1,21 @@
+{
+  "header_row": 3,
+  "date_format": "%m/%d/%Y",
+  "constants": {"carrier": "Synthetic Carrier Delta"},
+  "columns": {
+    "shipment_id": "Trk No",
+    "ship_date": "Ship Dt",
+    "service": "Svc Lvl",
+    "zone": "Zn",
+    "is_residential": "Resi?",
+    "actual_weight_lb": "Wt (lb)",
+    "length_in": "L",
+    "width_in": "W",
+    "height_in": "H",
+    "base_charge": "Transport $",
+    "fuel_surcharge": "Fuel $",
+    "residential_surcharge": "Resi $",
+    "das_surcharge": "DAS $"
+  },
+  "footer": {"label": "TOTAL", "column": "N"}
+}

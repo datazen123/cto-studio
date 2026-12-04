@@ -12,6 +12,7 @@ _Last updated: 2026-12-04 by Claude (issue #6 session)_
 | Shipped | #7: `GET /spend/by-carrier.csv` same filters as JSON, attachment, carrier cells starting `= + - @ tab CR` escaped | PR body in proof/prs/issue-7.md, not merged |
 | Shipped | #8: `GET /budget` and `/budget/explain` month-end run-rate projection vs budget (verified explanation) | PR body in proof/prs/issue-8.md, not merged |
 | Blocked | #4: CSV money formats parsed; draft PR body in proof/prs/issue-4.md. Code review wants an extra-fields fix and security review FAILed on existing tenancy bugs | needs human |
+| Blocked | #9: generic `.xlsx` loader + `POST /ingest/xlsx` + JSON mapping (127 tests pass). DRAFT: code review still REQUEST_CHANGES after 2 loops (duplicate ids in one file), security FAIL (zip-bomb limits, CSV path overwrite). Body in proof/prs/issue-9.md | needs human |
 | In progress | agent evals; proof run of 12 backlog issues | |
 | Blocked | — | |
 | **Needs a human** | make the repo private; log review minutes per PR | see README |
