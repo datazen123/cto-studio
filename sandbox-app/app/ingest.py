@@ -29,7 +29,7 @@ class IngestError(ValueError):
     pass
 
 
-_MONEY_RE = re.compile(r"\$?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?")
+_MONEY_RE = re.compile(r"-?\$?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?")
 
 
 def parse_money(raw: str, column: str) -> Decimal:
@@ -39,7 +39,7 @@ def parse_money(raw: str, column: str) -> Decimal:
     if not m:
         raise IngestError(f"column {column}: invalid money value")
     value = Decimal((m.group(1) + (m.group(2) or "")).replace(",", ""))
-    return -value if neg else value
+    return -value if neg or s.startswith("-") else value
 
 
 def parse_csv(text: str, tenant_id: str) -> list[dict]:
@@ -48,8 +48,12 @@ def parse_csv(text: str, tenant_id: str) -> list[dict]:
     if missing:
         raise IngestError(f"missing columns: {', '.join(missing)}")
     rows = []
-    for line_no, raw in enumerate(reader, start=2):
+    for raw in reader:
+        line_no = reader.reader.line_num
         try:
+            for col in REQUIRED:
+                if raw[col] is None:
+                    raise IngestError(f"column {col}: missing value")
             money = {k: parse_money(raw[k], k) for k in MONEY}
             rows.append(
                 {
