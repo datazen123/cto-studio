@@ -615,3 +615,6 @@
 {"ts": "2026-12-04T00:22:41Z", "session": "c4c0a820-693", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "uv run pytest -q"}
 {"ts": "2026-12-04T00:22:51Z", "session": "c4c0a820-693", "event": "PostToolUse", "agent": "main", "tool": "Write", "target": "/home/user/cto-studio/proof/prs/issue-8.md"}
 {"ts": "2026-12-04T00:22:52Z", "session": "c4c0a820-693", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
+{"ts": "2026-12-04T00:22:53Z", "session": "c4c0a820-693", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../STATUS.md ../proof/prs/issue-8.md ../studio/ledger.jsonl ../studio/time/data/agents.jsonl"}
+{"ts": "2026-12-04T00:22:55Z", "session": "c4c0a820-693", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -m \"docs: #8 PR body, STATUS, agent records\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\" -"}
+{"ts": "2026-12-04T00:22:58Z", "session": "c4c0a820-693", "event": "Stop", "agent": "main", "tool": "", "target": ""}
