@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 from datetime import date
 from decimal import Decimal
 
@@ -28,15 +29,33 @@ class IngestError(ValueError):
     pass
 
 
+_MONEY_RE = re.compile(r"-?\$?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?")
+
+
+def parse_money(raw: str, column: str) -> Decimal:
+    s = raw.strip()
+    neg = s.startswith("(") and s.endswith(")")
+    inner = s[1:-1].strip() if neg else s
+    m = _MONEY_RE.fullmatch(inner)
+    if not m or (neg and inner.startswith("-")):
+        raise IngestError(f"column {column}: invalid money value")
+    value = Decimal((m.group(1) + (m.group(2) or "")).replace(",", ""))
+    return -value if neg or s.startswith("-") else value
+
+
 def parse_csv(text: str, tenant_id: str) -> list[dict]:
     reader = csv.DictReader(io.StringIO(text))
     missing = [c for c in REQUIRED if c not in (reader.fieldnames or [])]
     if missing:
         raise IngestError(f"missing columns: {', '.join(missing)}")
     rows = []
-    for line_no, raw in enumerate(reader, start=2):
+    for raw in reader:
+        line_no = reader.reader.line_num
         try:
-            money = {k: Decimal(raw[k]) for k in MONEY}
+            for col in REQUIRED:
+                if raw[col] is None:
+                    raise IngestError(f"column {col}: missing value")
+            money = {k: parse_money(raw[k], k) for k in MONEY}
             rows.append(
                 {
                     "shipment_id": raw["shipment_id"].strip(),
@@ -54,6 +73,8 @@ def parse_csv(text: str, tenant_id: str) -> list[dict]:
                     "total_charge": sum(money.values(), Decimal("0")),
                 }
             )
+        except IngestError as exc:
+            raise IngestError(f"line {line_no}, {exc}") from exc
         except (ValueError, ArithmeticError) as exc:
             raise IngestError(f"line {line_no}: {exc}") from exc
     return rows
