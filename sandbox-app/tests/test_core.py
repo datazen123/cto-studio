@@ -86,3 +86,33 @@ def test_explain_falls_back_when_model_invents_numbers():
     assert out["verified"] is False
     assert out["rejected_numbers"] == ["37"]
     assert out["text"] == FakeProvider().explain(facts)
+
+
+def test_main_has_no_inline_sql():
+    import re
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "app" / "main.py").read_text()
+    pattern = r"(?i)\b(select|insert|update|delete|create table|copy)\b"
+    assert re.findall(pattern, src) == []
+
+
+def test_registry_has_list_and_insert_entries():
+    assert {"list_shipments", "shipment_insert"} <= set(queries.QUERIES)
+
+
+def test_shipment_columns_match_schema():
+    import re
+
+    from app import db
+
+    body = db.SCHEMA.split("(", 1)[1].rsplit(")", 1)[0]
+    names = tuple(re.match(r"\s*(\w+)", line).group(1) for line in body.strip().splitlines())
+    assert len(names) == 16
+    assert len(queries.SHIPMENT_COLUMNS) == 16
+    assert tuple(queries.SHIPMENT_COLUMNS) == names
+
+
+def test_list_shipments_bigquery_keeps_tenant_filter():
+    bq = queries.to_bigquery(queries.get("list_shipments"))
+    assert "tenant_id = @tenant_id" in bq

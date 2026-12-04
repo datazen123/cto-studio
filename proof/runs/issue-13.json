@@ -1,0 +1,101 @@
+{
+  "issue": 13,
+  "branch": "claude/beautiful-gates-42syje-issue-13",
+  "base": "claude/beautiful-gates-42syje-issue-12",
+  "orchestrator_model": "sonnet",
+  "is_error": false,
+  "subtype": "success",
+  "cost_usd": 0.4501,
+  "duration_s": 264,
+  "wall_s": 265,
+  "turns": 33,
+  "model_usage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 60,
+      "outputTokens": 13400,
+      "cacheReadInputTokens": 866883,
+      "cacheCreationInputTokens": 63970,
+      "webSearchRequests": 0,
+      "costUSD": 0.4276668,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 927,
+      "cacheCreationEphemeral5mInputTokens": 32681,
+      "cacheCreationEphemeral1hInputTokens": 31289,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 22596,
+      "cacheReadInputTokens": 201456,
+      "cacheCreationInputTokens": 72910,
+      "webSearchRequests": 0,
+      "costUSD": 0.02242951,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 14496,
+      "cacheCreationEphemeral5mInputTokens": 72910,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Cpge141Pwkdrx1kQvwPV9X",
+      "tool_input": {
+        "command": "grep -H '^model' studio/agents/*.md; git diff --stat; cd sandbox-app && grep -n \"SELECT\\|FROM\" app/main.py | head -30; ls app tests; wc -l app/queries.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01ExHVq5Kq8G3n9TkrVrpoQF",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && cat >> tests/test_core.py <<'EOF'\n\n\ndef test_main_has_no_inline_sql():\n    import re\n    from pathlib import Path\n\n    src = (Path(__file__).resolve().parents[1] / \"app\" / \"main.py\").read_text()\n    pattern = r\"(?i)\\b(select|insert|update|delete|create table|copy)\\b\"\n    assert re.findall(pattern, src) == []\n\n\ndef test_registry_has_list_and_insert_entries():\n    assert {\"list_shipments\", \"shipment_insert\"} <= set(queries.QUERIES)\n\n\ndef test_shipment_columns_match_schema():\n    import re\n\n    from app import db\n\n    body = db.SCHEMA.split(\"(\", 1)[1].rsplit(\")\", 1)[0]\n    names = tuple(re.match(r\"\\s*(\\w+)\", line).group(1) for line in body.strip().splitlines())\n    assert len(names) == 16\n    assert len(queries.SHIPMENT_COLUMNS) == 16\n    assert tuple(queries.SHIPMENT_COLUMNS) == names\n\n\ndef test_list_shipments_bigquery_keeps_tenant_filter():\n    bq = queries.to_bigquery(queries.get(\"list_shipments\"))\n    assert \"tenant_id = @tenant_id\" in bq\nEOF\ncat >> tests/test_api.py <<'EOF'\n\n\ndef _load_many(n, tenant=\"tenant-demo-a\"):\n    from datetime import date, timedelta\n\n    start = date(2025, 1, 1)\n    rows = [_row(f\"M{i:04d}\", tenant, str(start + timedelta(days=i)), \"X\", \"1.00\") for i in range(n)]\n    reset_conn(build_connection(rows))\n\n\ndef test_shipments_limit_is_capped_at_500(client):\n    _load_many(501)\n    assert len(client.get(\"/shipments?limit=9999\", headers=A).json()) == 500\n\n\ndef test_shipments_limit_floor_is_one(client):\n    _load_many(501)\n    assert len(client.get(\"/shipments?limit=0\", headers=A).json()) == 1\n\n\ndef test_shipments_ordered_by_ship_date_desc(client):\n    _load_many(501)\n    rows = client.get(\"/shipments?limit=3\", headers=A).json()\n    # day offsets 500, 499, 498 from 2025-01-01\n    assert [r[\"shipment_id\"] for r in rows] == [\"M0500\", \"M0499\", \"M0498\"]\n    assert [r[\"ship_date\"] for r in rows] == [\"2026-05-16\", \"2026-05-15\", \"2026-05-14\"]\nEOF\nuv run pytest -q 2>&1 | tail -40"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01M1kahW1ok8N5oFLgakbqDJ",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git add sandbox-app/tests && git commit -q -m \"test: #13 failing tests\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_016PofLeuw7FGtkyfBfzxdrW\" && python3 studio/time/studio_time.py agent --issue 13 --agent planner --model haiku --tokens 34988 --seconds 55 && python3 studio/time/studio_time.py agent --issue 13 --agent test-writer --model sonnet --tokens 27826 --seconds 35 --tests-added 7"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01WhdNFjanGhjcogfs1GaUjZ",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git add sandbox-app/tests"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01PwKhPBNmSvHhD5JoBsdrd5",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git diff claude/beautiful-gates-42syje-issue-12...HEAD --stat -- sandbox-app && git diff claude/beautiful-gates-42syje-issue-12...HEAD -- sandbox-app",
+        "description": "Show sandbox-app diff stat and full diff against base"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01E3hxqBx54TZSxCUdJr8m4U",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git log --oneline -5 claude/beautiful-gates-42syje-issue-13 && git diff claude/beautiful-gates-42syje-issue-12...claude/beautiful-gates-42syje-issue-13 --stat && git diff claude/beautiful-gates-42syje-issue-12...claude/beautiful-gates-42syje-issue-13 -- sandbox-app/app/main.py sandbox-app/app/queries.py",
+        "description": "Show commits, stat and diff for main.py and queries.py"
+      }
+    }
+  ],
+  "commits": [
+    "3b4e3a9 chore: #13 ledger",
+    "cfd382b docs: #13 PR body and STATUS",
+    "e5740c5 refactor: #13 move shipments SQL into query registry",
+    "1c24dd9 test: #13 failing tests"
+  ],
+  "diffstat": "8 files changed, 202 insertions(+), 7 deletions(-)",
+  "tests_after": "198 passed, 1 warning in 13.32s",
+  "summary": "Issue #13 is committed on `claude/beautiful-gates-42syje-issue-13`. The shipments SELECT and the ingest INSERT now live in `app/queries.py`, so no inline SQL is left in `app/main.py`. The full suite passes (198 tests), and ruff is clean. I didn't push or open a PR; the PR body is in `proof/prs/issue-13.md` and the `STATUS.md` line is added.\n\n- **Verdicts:** The code-reviewer gave APPROVE and the security-reviewer gave PASS. Neither could run `git diff`, so both reviewed the working tree rather than the diff against the issue-12 branch.\n- **Tests added:** 7. Four failed first and now pass; three limit and ordering tests passed before and after.\n- **Needs a human:**\n  - The insert now takes values in fixed schema order instead of each row's own key order. A row missing a column raises `KeyError`, where before it did a partial insert. Both ingest parsers set all 16 columns today.\n  - Whether the SQL still in `db.py` moves to the registry in a follow-up.\n  - Whether the BigQuery transpile test should cover `INSERT OR REPLACE` and `?` placeholders; it doesn't check `shipment_insert` at all today.\n  - The security-reviewer flagged an existence check that reveals whether a shipment id belongs to another tenant; it looks older than this diff."
+}

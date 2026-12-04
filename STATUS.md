@@ -13,6 +13,7 @@ _Last updated: 2026-12-04 by Claude (issue #11 session)_
 | Shipped | #8: `GET /budget` and `/budget/explain` month-end run-rate projection vs budget (verified explanation) | PR body in proof/prs/issue-8.md, not merged |
 | Shipped | #11: `GET /shipments/{id}` tenant-scoped; CSV ingest refuses other tenants' ids | PR body in proof/prs/issue-11.md, not merged |
 | Shipped | #12: JSON request logs (id, route template, status, ms, tenant; no payloads) and open `GET /ops/metrics` (requests, 4xx, 5xx, LLM calls/failures, p95) | PR body in proof/prs/issue-12.md, not merged; human to decide whether /ops/metrics needs a key |
+| Shipped | #13: shipments SELECT and ingest INSERT moved into `queries.py` (no inline SQL left in main.py; db.py DDL/COPY deferred) | PR body in proof/prs/issue-13.md, not merged |
 | Blocked | #4: CSV money formats parsed; draft PR body in proof/prs/issue-4.md. Code review wants an extra-fields fix and security review FAILed on existing tenancy bugs | needs human |
 | Blocked | #9: generic `.xlsx` loader + `POST /ingest/xlsx` + JSON mapping (127 tests pass). DRAFT: code review still REQUEST_CHANGES after 2 loops (duplicate ids in one file), security FAIL (zip-bomb limits, CSV path overwrite). Body in proof/prs/issue-9.md | needs human |
 | Blocked | #10: 3PL invoice PDF loader only (`app/pdf_ingest.py` + mapping, 168 tests pass); endpoint and DB table deferred to a follow-up PR (planner sized L). DRAFT: security FAIL (no byte cap, text cap checked after full page decompression). Body in proof/prs/issue-10.md | needs human |

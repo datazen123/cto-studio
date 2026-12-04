@@ -122,7 +122,7 @@ def spend_by_month(tenant: str = Depends(current_tenant)) -> list[dict]:
 def list_shipments(limit: int = 50, tenant: str = Depends(current_tenant)) -> list[dict]:
     limit = max(1, min(limit, 500))
     return _rows(
-        "SELECT * FROM shipments WHERE tenant_id = $tenant_id ORDER BY ship_date DESC LIMIT $limit",
+        queries.get("list_shipments"),
         {"tenant_id": tenant, "limit": limit},
     )
 
@@ -221,12 +221,7 @@ async def ingest_csv(request: Request, tenant: str = Depends(current_tenant)) ->
 def _insert_shipments(rows: list[dict]) -> None:
     conn = get_conn()
     for r in rows:
-        cols = list(r)
-        conn.execute(
-            f"INSERT OR REPLACE INTO shipments ({', '.join(cols)}) "  # noqa: S608
-            f"VALUES ({', '.join('?' for _ in cols)})",
-            [r[c] for c in cols],
-        )
+        conn.execute(queries.get("shipment_insert"), [r[c] for c in queries.SHIPMENT_COLUMNS])
 
 
 MAX_XLSX_BYTES = 5 * 1024 * 1024

@@ -5,7 +5,33 @@ Queries use $named parameters. `to_bigquery` is checked in CI for every entry.
 
 import sqlglot
 
+SHIPMENT_COLUMNS = (
+    "shipment_id",
+    "tenant_id",
+    "ship_date",
+    "carrier",
+    "service",
+    "zone",
+    "is_residential",
+    "actual_weight_lb",
+    "length_in",
+    "width_in",
+    "height_in",
+    "base_charge",
+    "fuel_surcharge",
+    "residential_surcharge",
+    "das_surcharge",
+    "total_charge",
+)
+
 QUERIES: dict[str, str] = {
+    "list_shipments": """
+        SELECT * FROM shipments WHERE tenant_id = $tenant_id ORDER BY ship_date DESC LIMIT $limit
+    """,
+    "shipment_insert": (
+        f"INSERT OR REPLACE INTO shipments ({', '.join(SHIPMENT_COLUMNS)}) "  # noqa: S608
+        f"VALUES ({', '.join('?' for _ in SHIPMENT_COLUMNS)})"
+    ),
     "spend_by_carrier": """
         SELECT carrier,
                COUNT(*) AS shipments,

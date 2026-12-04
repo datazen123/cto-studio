@@ -185,6 +185,32 @@ def test_list_shipments_is_tenant_scoped(client):
     assert rows and {r["tenant_id"] for r in rows} == {"tenant-demo-a"}
 
 
+def _load_many(n, tenant="tenant-demo-a"):
+    from datetime import date, timedelta
+
+    start = date(2025, 1, 1)
+    rows = [_row(f"M{i:04d}", tenant, str(start + timedelta(days=i)), "X", "1.00") for i in range(n)]
+    reset_conn(build_connection(rows))
+
+
+def test_shipments_limit_is_capped_at_500(client):
+    _load_many(501)
+    assert len(client.get("/shipments?limit=9999", headers=A).json()) == 500
+
+
+def test_shipments_limit_floor_is_one(client):
+    _load_many(501)
+    assert len(client.get("/shipments?limit=0", headers=A).json()) == 1
+
+
+def test_shipments_ordered_by_ship_date_desc(client):
+    _load_many(501)
+    rows = client.get("/shipments?limit=3", headers=A).json()
+    # day offsets 500, 499, 498 from 2025-01-01
+    assert [r["shipment_id"] for r in rows] == ["M0500", "M0499", "M0498"]
+    assert [r["ship_date"] for r in rows] == ["2026-05-16", "2026-05-15", "2026-05-14"]
+
+
 def test_explain_uses_only_computed_numbers(client):
     body = client.get("/spend/explain", headers=B).json()
     assert body["verified"] is True
