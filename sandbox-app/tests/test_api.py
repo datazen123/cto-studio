@@ -208,3 +208,78 @@ def test_ingest_csv_round_trip(client):
 def test_ingest_rejects_missing_columns(client):
     r = client.post("/ingest/csv", content="shipment_id,ship_date\nX,2026-01-01\n", headers=A)
     assert r.status_code == 422
+
+
+def _drow(sid, tenant, actual, dims, total, date="2026-03-10"):
+    row = _row(sid, tenant, date, "X", total)
+    row.update(actual_weight_lb=actual, length_in=dims[0], width_in=dims[1], height_in=dims[2])
+    return row
+
+
+def _load_dim_rows():
+    rows = [
+        _drow("A1", "tenant-demo-a", 2.0, (12, 12, 13), "40.00"),
+        _drow("A2", "tenant-demo-a", 20.0, (10, 10, 10), "25.00"),
+        _drow("A3", "tenant-demo-a", 3.0, (12, 12, 12), "30.00"),
+        _drow("A4", "tenant-demo-a", 5.0, (6, 6, 6), "9.00"),
+        _drow("A5", "tenant-demo-a", 7.0, (7, 139, 1), "12.00"),
+        _drow("B1", "tenant-demo-b", 1.0, (12, 12, 13), "500.00"),
+    ]
+    reset_conn(build_connection(rows))
+
+
+def _dim(client, headers, params=MARCH):
+    r = client.get("/reports/dim-weight", params=params, headers=headers)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_dim_report_counts_only_dim_billed_rows(client):
+    _load_dim_rows()
+    body = _dim(client, A)
+    assert body["count"] == 2
+    assert body["share_pct"] == "40.0"  # 2 of 5 March rows
+
+
+def test_dim_report_spend_sums(client):
+    _load_dim_rows()
+    assert _dim(client, A)["spend"] == "70.00"  # 40.00 + 30.00
+
+
+def test_dim_report_tie_not_counted_or_in_top(client):
+    _load_dim_rows()
+    body = _dim(client, A)
+    assert "A5" not in [t["shipment_id"] for t in body["top"]]
+    assert body["count"] == 2
+
+
+def test_dim_report_top_sorted_by_excess(client):
+    _load_dim_rows()
+    top = _dim(client, A)["top"]
+    assert [(t["shipment_id"], t["excess_lb"]) for t in top] == [("A1", 12), ("A3", 10)]
+
+
+def test_dim_report_top_capped_at_ten(client):
+    # dim = e+1, actual 1 -> excess e, for e = 1..12
+    rows = [_drow(f"C{e}", "tenant-demo-a", 1.0, (1, 1, 139 * (e + 1)), "1.00") for e in range(1, 13)]
+    reset_conn(build_connection(rows))
+    body = _dim(client, A)
+    assert body["count"] == 12
+    assert [t["excess_lb"] for t in body["top"]] == list(range(12, 2, -1))
+
+
+def test_dim_report_tenant_scoped(client):
+    _load_dim_rows()
+    body = _dim(client, B)
+    assert body["count"] == 1
+    assert body["spend"] == "500.00"
+    assert body["share_pct"] == "100.0"
+    assert _dim(client, A)["count"] == 2
+
+
+def test_dim_report_empty_range(client):
+    _load_dim_rows()
+    body = _dim(client, B, {"start_date": "2025-01-01", "end_date": "2025-12-31"})
+    assert body["count"] == 0
+    assert body["share_pct"] == "0.0"
+    assert body["top"] == []
