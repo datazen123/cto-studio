@@ -30,3 +30,10 @@
 {"ts": "2026-12-04T00:12:39Z", "issue": 6, "agent": "test-writer", "model": "sonnet", "tokens": 12246, "seconds": 15, "rework": true, "findings": 0, "tests_added": 1, "verdict": null, "note": null}
 {"ts": "2026-12-04T00:12:39Z", "issue": 6, "agent": "implementer", "model": "sonnet", "tokens": 9402, "seconds": 17, "rework": true, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
 {"ts": "2026-12-04T00:13:03Z", "issue": 6, "agent": "code-reviewer", "model": "haiku", "tokens": 19002, "seconds": 20, "rework": true, "findings": 3, "tests_added": 0, "verdict": "REQUEST_CHANGES", "note": "only finding: PR body file missing at review time; added after"}
+{"ts": "2026-12-04T00:14:21Z", "issue": 7, "agent": "planner", "model": "haiku", "tokens": 28602, "seconds": 43, "rework": false, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:15:26Z", "issue": 7, "agent": "test-writer", "model": "sonnet", "tokens": 22983, "seconds": 28, "rework": false, "findings": 0, "tests_added": 10, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:15:26Z", "issue": 7, "agent": "implementer", "model": "sonnet", "tokens": 16092, "seconds": 24, "rework": false, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:15:54Z", "issue": 7, "agent": "code-reviewer", "model": "haiku", "tokens": 16073, "seconds": 19, "rework": false, "findings": 3, "tests_added": 0, "verdict": "REQUEST_CHANGES", "note": null}
+{"ts": "2026-12-04T00:16:24Z", "issue": 7, "agent": "implementer", "model": "sonnet", "tokens": 12943, "seconds": 26, "rework": true, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:16:54Z", "issue": 7, "agent": "code-reviewer", "model": "haiku", "tokens": 17974, "seconds": 19, "rework": true, "findings": 2, "tests_added": 0, "verdict": "APPROVE", "note": null}
+{"ts": "2026-12-04T00:16:54Z", "issue": 7, "agent": "security-reviewer", "model": "haiku", "tokens": 17225, "seconds": 17, "rework": false, "findings": 3, "tests_added": 0, "verdict": "PASS", "note": null}
