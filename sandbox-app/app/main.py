@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from app import budget as budget_mod
-from app import queries
+from app import ops, queries
 from app.auth import current_tenant
 from app.csv_export import rows_to_csv
 from app.db import get_conn
@@ -24,6 +24,13 @@ app = FastAPI(title="Parcel Spend (synthetic)", version="0.1.0")
 app.add_middleware(
     CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"]
 )
+app.add_middleware(ops.RequestLogMiddleware)
+
+
+@app.get("/ops/metrics")
+def ops_metrics() -> dict:
+    """Open on purpose: counters only, no tenant data."""
+    return ops.snapshot()
 
 
 def _rows(sql: str, params: dict) -> list[dict]:

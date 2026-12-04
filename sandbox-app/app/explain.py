@@ -1,8 +1,10 @@
 """Explain computed facts in prose, then verify every number the model wrote."""
 
 import re
+import time
 from decimal import Decimal
 
+from app import ops
 from app.llm import FakeProvider, Provider
 
 _NUM = re.compile(r"-?\d[\d,]*\.?\d*")
@@ -25,7 +27,13 @@ def verify(text: str, facts: dict) -> list[str]:
 
 
 def explain(facts: dict, provider: Provider) -> dict:
-    text = provider.explain(facts)
+    start = time.perf_counter()
+    try:
+        text = provider.explain(facts)
+    except Exception:
+        ops.record_llm((time.perf_counter() - start) * 1000, failed=True)
+        raise
+    ops.record_llm((time.perf_counter() - start) * 1000, failed=False)
     unverified = verify(text, facts)
     if unverified:
         # Never show a number the code did not compute. Fall back to the template.
