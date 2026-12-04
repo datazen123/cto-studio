@@ -1,0 +1,109 @@
+{
+  "issue": 8,
+  "branch": "claude/beautiful-gates-42syje-issue-08",
+  "base": "claude/beautiful-gates-42syje-issue-07",
+  "orchestrator_model": "sonnet",
+  "is_error": false,
+  "subtype": "success",
+  "cost_usd": 0.729,
+  "duration_s": 343,
+  "wall_s": 344,
+  "turns": 40,
+  "model_usage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 94,
+      "outputTokens": 25665,
+      "cacheReadInputTokens": 1261925,
+      "cacheCreationInputTokens": 103700,
+      "webSearchRequests": 0,
+      "costUSD": 0.7021845000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3108,
+      "cacheCreationEphemeral5mInputTokens": 63764,
+      "cacheCreationEphemeral1hInputTokens": 39936,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 38,
+      "outputTokens": 30515,
+      "cacheReadInputTokens": 210821,
+      "cacheCreationInputTokens": 75169,
+      "webSearchRequests": 0,
+      "costUSD": 0.026765635,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 21135,
+      "cacheCreationEphemeral5mInputTokens": 75169,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01KaREzh6Tj4ZQvinC9ZshS3",
+      "tool_input": {
+        "command": "grep -l '^model' studio/agents/*.md | while read f; do echo $f $(grep '^model' $f); done; ls sandbox-app/app sandbox-app/tests; git log --oneline | head -3"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_014GwaoiUbVb2DU9wqQCa8cw",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio/sandbox-app && sed -n 60,100p tests/test_core.py; uv run python -c \"\nfrom decimal import Decimal;print(str(Decimal('30000').normalize()))\""
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_012T8t1TVD27d833evvKb6Pf",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && python3 studio/time/studio_time.py agent --issue 8 --agent test-writer --model sonnet --tokens 28343 --seconds 50 --tests-added 13 && git add sandbox-app/tests/test_budget.py && git commit -q -m \"test: #8 failing tests\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_016PofLeuw7FGtkyfBfzxdrW\" && git log --oneline | head -1"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Uw1YD5XjSefMJFVbigYvC8",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git status --short && git log --oneline | head -2"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01VhCE7gu2Zw9wnghsLnpuCL",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git diff claude/beautiful-gates-42syje-issue-07...HEAD --stat && git diff claude/beautiful-gates-42syje-issue-07...HEAD -- sandbox-app/app/budget.py sandbox-app/app/main.py sandbox-app/app/llm.py sandbox-app/tests/test_budget.py",
+        "description": "Show diff stat and diff for budget files"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01WvTnMqikvUauo1RsBH223F",
+      "tool_input": {
+        "command": "git checkout -q claude/beautiful-gates-42syje-issue-07 2>/dev/null; git rev-parse --abbrev-ref HEAD; git checkout -q - ; timeout 300 uv run pytest -q tests/test_budget.py 2>&1 | tail -5; timeout 120 uv run python -c \"\nfrom decimal import Decimal\nfrom pydantic import TypeAdapter\nfrom typing import Annotated\nfrom fastapi import Query\nfrom fastapi.testclient import TestClient\nfrom app.main import app\nc=TestClient(app)\nh={'x-api-key':'nope'}\nfor b in ['NaN','Infinity','1e3','0.001','1e30']:\n    r=c.get('/budget',params={'month':'2026-11','budget':b,'as_of':'2026-11-10'},headers={'x-api-key':'x'})\n    print(b,r.status_code)\n\" 2>&1 | tail -8; grep -rn \"api_keys\" app/config.py | head -3",
+        "description": "Run budget tests and probe budget input edge cases"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_019STvD284zqWGqgzcwCQL6w",
+      "tool_input": {
+        "command": "cd /home/user/cto-studio && git diff claude/beautiful-gates-42syje-issue-07...HEAD --stat && git diff claude/beautiful-gates-42syje-issue-07...HEAD -- sandbox-app/app sandbox-app/tests",
+        "description": "Show diff stat and budget-related code diff vs base"
+      }
+    }
+  ],
+  "commits": [
+    "10f089b docs: #8 PR body, STATUS, agent records",
+    "0687e47 fix: #8 reject year 0000 and as_of before month",
+    "c423ce8 feat: #8 budget tracker",
+    "2236b8c test: #8 failing tests"
+  ],
+  "diffstat": "8 files changed, 441 insertions(+), 1 deletion(-)",
+  "tests_after": "90 passed, 1 warning in 5.66s",
+  "summary": "Issue #8 is committed on `claude/beautiful-gates-42syje-issue-08`, with no push and no PR. The full suite passes (90 tests) and ruff is clean.\n- **Verdicts:** code-reviewer asked for changes in round 1 and approved in round 2. security-reviewer passed on the round-1 diff; I did not re-run it after the loop, which only tightened validation.\n- **Tests added:** 16 in `sandbox-app/tests/test_budget.py` (13 first, 3 after review). They failed with a 404 before any production code existed.\n- **Human decisions** (the PR body is `proof/prs/issue-8.md`):\n  - Confirm the `as_of` param I added to the issue's API, which keeps tests off the clock.\n  - Say whether a zero gap should read `on_budget` instead of `under`.\n  - Let me know if the month regex should use `[0-9]`. The reviewer noted `\\d` also matches non-ASCII digits, and I did not fix it.\n  - `GET /shipments/{id}` has no tenant filter (cross-tenant read, already in the code), and the security reviewer recommends filing it separately."
+}

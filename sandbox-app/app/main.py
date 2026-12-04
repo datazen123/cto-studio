@@ -1,12 +1,15 @@
 """Parcel Spend API (SYNTHETIC test product)."""
 
+import calendar
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from app import budget as budget_mod
 from app import queries
 from app.auth import current_tenant
 from app.csv_export import rows_to_csv
@@ -140,6 +143,47 @@ def spend_explain(
         facts["top_carrier_share_pct"] = str(
             (Decimal(top["total_spend"]) * 100 / total).quantize(Decimal("0.1"))
         )
+    return {"facts": facts, **explain(facts, get_provider())}
+
+
+Month = Annotated[str, Query(pattern=r"^(\d{3}[1-9]|\d{2}[1-9]0|\d[1-9]00|[1-9]000)-(0[1-9]|1[0-2])$")]
+Budget = Annotated[Decimal, Query(gt=0, max_digits=14, decimal_places=2)]
+
+
+def _budget_facts(month: str, budget: Decimal, as_of: date | None, tenant: str) -> dict:
+    year, mon = int(month[:4]), int(month[5:])
+    as_of = as_of or date.today()
+    start = date(year, mon, 1)
+    if as_of < start:
+        raise HTTPException(status_code=422, detail="as_of is before the start of month")
+    end = min(as_of, date(year, mon, budget_mod.days_in_month(year, mon)))
+    rows = spend_by_carrier(start, end, tenant)
+    spend = sum((Decimal(r["total_spend"]) for r in rows), Decimal("0"))
+    return {"month": month, **budget_mod.budget_summary(year, mon, spend, budget, as_of)}
+
+
+@app.get("/budget")
+def get_budget(
+    month: Month,
+    budget: Budget,
+    as_of: date | None = None,
+    tenant: str = Depends(current_tenant),
+) -> dict:
+    """Linear month-end projection of this tenant's spend vs a budget."""
+    return _budget_facts(month, budget, as_of, tenant)
+
+
+@app.get("/budget/explain")
+def budget_explain(
+    month: Month,
+    budget: Budget,
+    as_of: date | None = None,
+    tenant: str = Depends(current_tenant),
+) -> dict:
+    """Code computes the facts; the LLM only puts them into words."""
+    facts = _budget_facts(month, budget, as_of, tenant)
+    # Month label is a name, not digits, so it cannot tokenise as a number.
+    facts["month"] = calendar.month_name[int(month[5:])]
     return {"facts": facts, **explain(facts, get_provider())}
 
 

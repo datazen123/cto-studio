@@ -29,6 +29,12 @@ class FakeProvider:
     name = "fake"
 
     def explain(self, facts: dict) -> str:
+        if "projected_month_end" in facts:
+            return (
+                f"{facts['month']} spend is projected to end at ${facts['projected_month_end']}, "
+                f"{facts['percent_used']}% of the ${facts['budget']} budget used so far. "
+                f"That is ${facts['projected_over_by']} {facts['direction']} budget."
+            )
         top = facts.get("top_carrier")
         total = facts.get("total_spend")
         share = facts.get("top_carrier_share_pct")

@@ -37,3 +37,11 @@
 {"ts": "2026-12-04T00:16:24Z", "issue": 7, "agent": "implementer", "model": "sonnet", "tokens": 12943, "seconds": 26, "rework": true, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
 {"ts": "2026-12-04T00:16:54Z", "issue": 7, "agent": "code-reviewer", "model": "haiku", "tokens": 17974, "seconds": 19, "rework": true, "findings": 2, "tests_added": 0, "verdict": "APPROVE", "note": null}
 {"ts": "2026-12-04T00:16:54Z", "issue": 7, "agent": "security-reviewer", "model": "haiku", "tokens": 17225, "seconds": 17, "rework": false, "findings": 3, "tests_added": 0, "verdict": "PASS", "note": null}
+{"ts": "2026-12-04T00:18:09Z", "issue": 8, "agent": "planner", "model": "haiku", "tokens": 34775, "seconds": 44, "rework": false, "findings": 0, "tests_added": 0, "verdict": null, "note": "spec M; open q: as_of param"}
+{"ts": "2026-12-04T00:19:56Z", "issue": 8, "agent": "test-writer", "model": "sonnet", "tokens": 28343, "seconds": 50, "rework": false, "findings": 0, "tests_added": 13, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:19:57Z", "issue": 8, "agent": "implementer", "model": "sonnet", "tokens": 24614, "seconds": 34, "rework": false, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:20:54Z", "issue": 8, "agent": "code-reviewer", "model": "haiku", "tokens": 29529, "seconds": 50, "rework": false, "findings": 6, "tests_added": 0, "verdict": "REQUEST_CHANGES", "note": null}
+{"ts": "2026-12-04T00:20:55Z", "issue": 8, "agent": "security-reviewer", "model": "haiku", "tokens": 24845, "seconds": 29, "rework": false, "findings": 4, "tests_added": 0, "verdict": "PASS", "note": null}
+{"ts": "2026-12-04T00:21:19Z", "issue": 8, "agent": "test-writer", "model": "sonnet", "tokens": 14955, "seconds": 21, "rework": true, "findings": 0, "tests_added": 3, "verdict": null, "note": "review loop 1"}
+{"ts": "2026-12-04T00:22:07Z", "issue": 8, "agent": "implementer", "model": "sonnet", "tokens": 19838, "seconds": 44, "rework": true, "findings": 0, "tests_added": 0, "verdict": null, "note": "review loop 1"}
+{"ts": "2026-12-04T00:22:34Z", "issue": 8, "agent": "code-reviewer", "model": "haiku", "tokens": 21647, "seconds": 22, "rework": true, "findings": 1, "tests_added": 0, "verdict": "APPROVE", "note": null}
