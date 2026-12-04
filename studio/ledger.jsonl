@@ -900,3 +900,26 @@
 {"ts": "2026-12-04T00:45:40Z", "session": "a5521482-6ae", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../STATUS.md ../proof/prs/issue-10.md ../studio/ledger.jsonl ../studio/time"}
 {"ts": "2026-12-04T00:45:42Z", "session": "a5521482-6ae", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -q -m \"docs: #10 PR body, STATUS, agent records\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com"}
 {"ts": "2026-12-04T00:45:46Z", "session": "a5521482-6ae", "event": "Stop", "agent": "main", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:46:03Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "main", "tool": "Skill", "target": "cto-studio:ship-a-feature", "ok": true}
+{"ts": "2026-12-04T00:46:05Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "cat sandbox-app/backlog/10-sec-shipment-tenant-leak.md && git status --short | head && git log --oneline | head -5 && ca"}
+{"ts": "2026-12-04T00:46:09Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/backlog/10-sec-shipment-tenant-leak.md"}
+{"ts": "2026-12-04T00:46:09Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Glob", "target": "sandbox-app/app/**/*.py"}
+{"ts": "2026-12-04T00:46:09Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Glob", "target": "STATUS.md"}
+{"ts": "2026-12-04T00:46:11Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Grep", "target": "@app\\.(get|post|put|patch|delete)|APIRouter|tenant"}
+{"ts": "2026-12-04T00:46:11Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/STATUS.md"}
+{"ts": "2026-12-04T00:46:12Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/main.py"}
+{"ts": "2026-12-04T00:46:12Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/queries.py"}
+{"ts": "2026-12-04T00:46:12Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/auth.py"}
+{"ts": "2026-12-04T00:46:16Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/db.py"}
+{"ts": "2026-12-04T00:46:16Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Glob", "target": "sandbox-app/tests/**/*.py"}
+{"ts": "2026-12-04T00:46:16Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/app/ingest.py"}
+{"ts": "2026-12-04T00:46:18Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:planner", "tool": "Grep", "target": "def test_|X-Api|api_keys|demo-key|build_connection|reset_conn"}
+{"ts": "2026-12-04T00:46:36Z", "session": "4b7f4a59-c61", "event": "SubagentStop", "agent": "cto-studio:planner", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:46:36Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:planner"}
+{"ts": "2026-12-04T00:46:40Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Read", "target": "/home/user/cto-studio/sandbox-app/tests/test_api.py"}
+{"ts": "2026-12-04T00:46:41Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Glob", "target": "sandbox-app/tests/*.py"}
+{"ts": "2026-12-04T00:46:51Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "cto-studio:test-writer", "tool": "Edit", "target": "/home/user/cto-studio/sandbox-app/tests/test_api.py"}
+{"ts": "2026-12-04T00:47:00Z", "session": "4b7f4a59-c61", "event": "SubagentStop", "agent": "cto-studio:test-writer", "tool": "", "target": ""}
+{"ts": "2026-12-04T00:47:00Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "main", "tool": "Agent", "target": "cto-studio:test-writer"}
+{"ts": "2026-12-04T00:47:02Z", "session": "4b7f4a59-c61", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "cd /home/user/cto-studio/sandbox-app && uv run pytest -q tests/test_api.py -k \"get_shipment or cannot_overwrite\" 2>&1 | "}
+{"ts": "2026-12-04T00:47:13Z", "session": "4b7f4a59-c61", "event": "Stop", "agent": "main", "tool": "", "target": ""}

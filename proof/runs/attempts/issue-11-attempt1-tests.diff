@@ -1,0 +1,53 @@
+diff --git a/sandbox-app/tests/test_api.py b/sandbox-app/tests/test_api.py
+index 96a6a13..9a9f2d7 100644
+--- a/sandbox-app/tests/test_api.py
++++ b/sandbox-app/tests/test_api.py
+@@ -293,3 +293,48 @@ def test_dim_report_share_pct_rounds_half_away_from_zero(client):
+     body = _dim(client, A)
+     assert body["count"] == 1
+     assert body["share_pct"] == "6.3"
++
++
++def _load_shp_a1():
++    row = _srow("SHP-A-1", "tenant-demo-a", "2026-03-10", "X", "10.00", "1.25", "0.00", "1.25")
++    reset_conn(build_connection([row]))
++
++
++NOT_FOUND = {"detail": "not found"}
++
++
++def test_get_shipment_other_tenant_gets_404(client):
++    _load_shp_a1()
++    r = client.get("/shipments/SHP-A-1", headers=B)
++    assert r.status_code == 404
++    assert r.json() == NOT_FOUND
++
++
++def test_get_shipment_owner_gets_row(client):
++    _load_shp_a1()
++    r = client.get("/shipments/SHP-A-1", headers=A)
++    assert r.status_code == 200, r.text
++    body = r.json()
++    assert body["shipment_id"] == "SHP-A-1"
++    assert _d(body["total_charge"]) == Decimal("12.50")
++
++
++def test_get_shipment_unknown_id_same_404_as_foreign(client):
++    _load_shp_a1()
++    r = client.get("/shipments/SHP-NOPE", headers=B)
++    assert r.status_code == 404
++    assert r.json() == NOT_FOUND
++
++
++def test_ingest_csv_cannot_overwrite_other_tenant_shipment(client):
++    _load_shp_a1()
++    csv_text = (
++        "shipment_id,ship_date,carrier,service,zone,is_residential,actual_weight_lb,"
++        "length_in,width_in,height_in,base_charge,fuel_surcharge,residential_surcharge,das_surcharge\n"
++        "SHP-A-1,2026-03-10,X,Ground,5,false,1.0,1,1,1,1.00,0.00,0.00,0.00\n"
++    )
++    r = client.post("/ingest/csv", content=csv_text, headers=B)
++    assert r.status_code == 422, r.text
++    got = client.get("/shipments/SHP-A-1", headers=A)
++    assert got.status_code == 200
++    assert _d(got.json()["total_charge"]) == Decimal("12.50")
