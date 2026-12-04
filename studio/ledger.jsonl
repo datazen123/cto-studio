@@ -1126,3 +1126,5 @@
 {"ts": "2026-12-04T00:59:30Z", "session": "f05ff862-1f7", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "uv run pytest -q 2>&1 | tail -1; uv run ruff check . | tail -1; uv run ruff format --check . | tail -1"}
 {"ts": "2026-12-04T00:59:31Z", "session": "f05ff862-1f7", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add tests/test_ops.py ../STATUS.md ../proof/prs/issue-12.md ../studio/ledger.jsonl ../studio/time/data/agents.jsonl"}
 {"ts": "2026-12-04T00:59:33Z", "session": "f05ff862-1f7", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -q -m \"docs: #12 STATUS, PR body, record reviews\" -m \"Closes #12\" -m \"Co-Authored-By: Claude Sonnet 5.5 <nore"}
+{"ts": "2026-12-04T00:59:35Z", "session": "f05ff862-1f7", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add ../studio/ledger.jsonl; git commit -q -m \"chore: #12 ledger\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anth"}
+{"ts": "2026-12-04T00:59:38Z", "session": "f05ff862-1f7", "event": "Stop", "agent": "main", "tool": "", "target": ""}
