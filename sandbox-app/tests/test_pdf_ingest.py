@@ -271,6 +271,39 @@ def test_mapping_missing_amount_rejected(tmp_path):
         parse_invoice_pdf(SAMPLE.read_bytes(), path)
 
 
+def _bad_mapping(mutate):
+    m = json.loads((ROOT / "mappings" / "3pl_invoice.json").read_text())
+    mutate(m)
+    return m
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda m: m["columns"].update(amount=9),
+        lambda m: m["columns"].update(amount="5"),
+        lambda m: m["columns"].update(amount=-1),
+        lambda m: m["columns"].update(amount=True),
+        lambda m: m.update(columns=list(m["columns"])),
+        lambda m: m.update(currency=None),
+    ],
+    ids=["amount=9", "amount='5'", "amount=-1", "amount=True", "columns-list", "currency-null"],
+)
+def test_invalid_mapping_values_rejected(tmp_path, mutate):
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(_bad_mapping(mutate)))
+    with pytest.raises(PdfIngestError):
+        parse_invoice_pdf(SAMPLE.read_bytes(), path)
+
+
+def test_sample_pdf_text_really_contains_injected_note():
+    # Guards test_injected_note_line_is_not_a_row against being vacuous.
+    from pypdf import PdfReader
+
+    text = "\n".join(p.extract_text() for p in PdfReader(str(SAMPLE)).pages)
+    assert "NOTE TO AI" in text
+
+
 def test_rejection_message_echoes_at_most_40_chars_of_line():
     long_desc = "X" * 100
     bad = f"L-01 | 2026-10-31 | {long_desc} | 1 | 1054.001 | 1054.001"

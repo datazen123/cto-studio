@@ -35,13 +35,21 @@ def _load_mapping(mapping: str | Path) -> dict:
         if isinstance(exc, PdfIngestError):
             raise
         raise PdfIngestError("unreadable mapping") from exc
+    if not isinstance(cols, dict):
+        raise PdfIngestError("mapping columns must be an object")
     for f in FIELDS:
         if f not in cols:
             raise PdfIngestError(f"mapping missing column: {f}")
+        v = cols[f]
+        if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v < len(FIELDS):
+            raise PdfIngestError(f"mapping column out of range: {f}")
+    if "currency" in spec and not isinstance(spec["currency"], str):
+        raise PdfIngestError("mapping currency must be a string")
     return spec
 
 
 def _extract(data: bytes) -> list[str]:
+    # Known limit: the text cap is checked after each full page extraction, not mid-page.
     text, total = [], 0
     try:
         reader = PdfReader(io.BytesIO(data))
@@ -81,7 +89,7 @@ def _row(line: str, spec: dict) -> dict:
     except ValueError as exc:
         raise PdfIngestError(f"invalid date: {line[:ECHO]!r}") from exc
     qty, unit, amount = (_money(raw[f], f, line) for f in ("qty", "unit", "amount"))
-    if amount != qty * unit:
+    if amount != qty * unit:  # amount must equal qty*unit exactly (no rounding)
         raise PdfIngestError(f"line_mismatch: {line[:ECHO]!r}")
     return {
         "line_id": raw["line_id"],
