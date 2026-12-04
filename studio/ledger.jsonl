@@ -326,3 +326,5 @@
 {"ts": "2026-12-04T00:08:15Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "python3 studio/time/studio_time.py agent --issue 5 --agent security-reviewer --model haiku --tokens 22295 --seconds 14 -"}
 {"ts": "2026-12-04T00:08:16Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
 {"ts": "2026-12-04T00:08:22Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Write", "target": "/home/user/cto-studio/proof/prs/issue-5.md"}
+{"ts": "2026-12-04T00:08:24Z", "session": "5d31ee9f-5ca", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add STATUS.md proof/prs/issue-5.md studio/ledger.jsonl studio/time/data/agents.jsonl && git commit -q -m \"docs: #5 P"}
+{"ts": "2026-12-04T00:08:27Z", "session": "5d31ee9f-5ca", "event": "Stop", "agent": "main", "tool": "", "target": ""}
