@@ -95,6 +95,91 @@ def test_by_carrier_sql_transpiles_to_bigquery():
     assert "ship_date <=" in bq
 
 
+def _srow(sid, tenant, ship_date, carrier, base, fuel, resi, das):
+    total = Decimal(base) + Decimal(fuel) + Decimal(resi) + Decimal(das)
+    row = _row(sid, tenant, ship_date, carrier, str(total))
+    row.update(
+        base_charge=base,
+        fuel_surcharge=fuel,
+        residential_surcharge=resi,
+        das_surcharge=das,
+    )
+    return row
+
+
+def _load_surcharge_rows():
+    rows = [
+        _srow("s1", "tenant-demo-a", "2026-03-01", "X", "10.00", "1.55", "5.15", "0.00"),
+        _srow("s2", "tenant-demo-a", "2026-03-31", "X", "20.00", "3.10", "0.00", "3.95"),
+        _srow("s3", "tenant-demo-a", "2026-04-01", "X", "100.00", "10.00", "0.00", "0.00"),
+        _srow("s4", "tenant-demo-b", "2026-03-15", "X", "1000.00", "0.00", "0.00", "0.00"),
+    ]
+    reset_conn(build_connection(rows))
+
+
+MARCH = {"start_date": "2026-03-01", "end_date": "2026-03-31"}
+
+
+def _surcharges(client, headers, params):
+    r = client.get("/spend/surcharges", params=params, headers=headers)
+    assert r.status_code == 200, r.text
+    return {row["carrier"]: row for row in r.json()}
+
+
+def _d(v):
+    return Decimal(str(v))
+
+
+def test_surcharge_parts_sum_to_carrier_total(client):
+    _load_surcharge_rows()
+    x = _surcharges(client, A, MARCH)["X"]
+    assert _d(x["base"]) == Decimal("30.00")
+    assert _d(x["fuel"]) == Decimal("4.65")
+    assert _d(x["residential"]) == Decimal("5.15")
+    assert _d(x["das"]) == Decimal("3.95")
+    assert _d(x["total"]) == Decimal("43.75")
+    assert _d(x["base"]) + _d(x["fuel"]) + _d(x["residential"]) + _d(x["das"]) == _d(x["total"])
+    by_carrier = {r["carrier"]: r for r in client.get("/spend/by-carrier", params=MARCH, headers=A).json()}
+    assert _d(by_carrier["X"]["total_spend"]) == _d(x["total"])
+
+
+def test_surcharge_share_is_pct_of_total(client):
+    _load_surcharge_rows()
+    # (4.65 + 5.15 + 3.95) / 43.75 = 13.75 / 43.75 = 31.43% -> 31.4
+    x = _surcharges(client, A, MARCH)["X"]
+    assert _d(x["surcharge_share_pct"]) == Decimal("31.4")
+
+
+def test_surcharges_end_date_inclusive(client):
+    _load_surcharge_rows()
+    params = {"start_date": "2026-03-31", "end_date": "2026-03-31"}
+    x = _surcharges(client, A, params)["X"]
+    assert _d(x["base"]) == Decimal("20.00")
+    assert _d(x["total"]) == Decimal("27.05")
+    # 7.05 / 27.05 = 26.06% -> 26.1
+    assert _d(x["surcharge_share_pct"]) == Decimal("26.1")
+
+
+def test_surcharges_exclude_other_tenants(client):
+    _load_surcharge_rows()
+    got = _surcharges(client, B, MARCH)
+    assert set(got) == {"X"}
+    assert _d(got["X"]["total"]) == Decimal("1000.00")
+    assert _d(got["X"]["surcharge_share_pct"]) == Decimal("0.0")
+
+
+def test_surcharge_share_is_zero_without_surcharges(client):
+    _load_surcharge_rows()
+    x = _surcharges(client, B, MARCH)["X"]
+    assert x["surcharge_share_pct"] is not None
+    assert float(x["surcharge_share_pct"]) == 0.0
+
+
+def test_surcharges_sql_transpiles_to_bigquery():
+    bq = queries.to_bigquery(queries.get("spend_surcharges"))
+    assert "ship_date <=" in bq
+
+
 def test_list_shipments_is_tenant_scoped(client):
     rows = client.get("/shipments?limit=500", headers=A).json()
     assert rows and {r["tenant_id"] for r in rows} == {"tenant-demo-a"}
