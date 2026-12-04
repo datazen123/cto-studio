@@ -15,7 +15,16 @@ def dim_weight_lb(length_in: float, width_in: float, height_in: float) -> int:
     return math.ceil(round(raw, 9))
 
 
+def actual_billable_lb(actual_lb: float) -> int:
+    """Actual weight rounded UP to the next whole pound."""
+    return math.ceil(actual_lb)
+
+
+def dim_excess_lb(actual_lb: float, length_in: float, width_in: float, height_in: float) -> int:
+    """Pounds by which dim weight exceeds rounded-up actual weight (never negative)."""
+    return max(dim_weight_lb(length_in, width_in, height_in) - actual_billable_lb(actual_lb), 0)
+
+
 def billable_weight_lb(actual_lb: float, length_in: float, width_in: float, height_in: float) -> int:
     """Billable weight = the larger of actual weight (rounded up) and dim weight."""
-    actual_whole = int(actual_lb) if actual_lb == int(actual_lb) else int(actual_lb) + 1
-    return max(actual_whole, dim_weight_lb(length_in, width_in, height_in))
+    return max(actual_billable_lb(actual_lb), dim_weight_lb(length_in, width_in, height_in))
