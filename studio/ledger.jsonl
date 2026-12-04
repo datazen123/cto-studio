@@ -430,3 +430,6 @@
 {"ts": "2026-12-04T00:13:04Z", "session": "8f6ffa5e-f4b", "event": "PostToolUse", "agent": "main", "tool": "Edit", "target": "/home/user/cto-studio/STATUS.md"}
 {"ts": "2026-12-04T00:13:04Z", "session": "8f6ffa5e-f4b", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "ls proof/prs"}
 {"ts": "2026-12-04T00:13:12Z", "session": "8f6ffa5e-f4b", "event": "PostToolUse", "agent": "main", "tool": "Write", "target": "/home/user/cto-studio/proof/prs/issue-6.md"}
+{"ts": "2026-12-04T00:13:13Z", "session": "8f6ffa5e-f4b", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git add proof/prs/issue-6.md STATUS.md studio/ledger.jsonl"}
+{"ts": "2026-12-04T00:13:15Z", "session": "8f6ffa5e-f4b", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git commit -m \"docs: #6 PR body and STATUS date\" -m \"Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\" -m \"Clau"}
+{"ts": "2026-12-04T00:13:15Z", "session": "8f6ffa5e-f4b", "event": "PostToolUse", "agent": "main", "tool": "Bash", "target": "git status --short"}

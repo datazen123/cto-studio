@@ -22,3 +22,11 @@
 {"ts": "2026-12-04T00:07:23Z", "issue": 5, "agent": "implementer", "model": "sonnet", "tokens": 16226, "seconds": 21, "rework": false, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
 {"ts": "2026-12-04T00:07:58Z", "issue": 5, "agent": "code-reviewer", "model": "haiku", "tokens": 25029, "seconds": 27, "rework": false, "findings": 1, "tests_added": 0, "verdict": "APPROVE", "note": null}
 {"ts": "2026-12-04T00:08:15Z", "issue": 5, "agent": "security-reviewer", "model": "haiku", "tokens": 22295, "seconds": 14, "rework": false, "findings": 2, "tests_added": 0, "verdict": "PASS", "note": null}
+{"ts": "2026-12-04T00:09:40Z", "issue": 6, "agent": "planner", "model": "haiku", "tokens": 34841, "seconds": 58, "rework": false, "findings": 0, "tests_added": 0, "verdict": null, "note": "spec M, 1 open question"}
+{"ts": "2026-12-04T00:11:10Z", "issue": 6, "agent": "test-writer", "model": "sonnet", "tokens": 29666, "seconds": 45, "rework": false, "findings": 0, "tests_added": 11, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:11:11Z", "issue": 6, "agent": "implementer", "model": "sonnet", "tokens": 21082, "seconds": 27, "rework": false, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:11:58Z", "issue": 6, "agent": "code-reviewer", "model": "haiku", "tokens": 20854, "seconds": 34, "rework": false, "findings": 2, "tests_added": 0, "verdict": "REQUEST_CHANGES", "note": null}
+{"ts": "2026-12-04T00:11:58Z", "issue": 6, "agent": "security-reviewer", "model": "haiku", "tokens": 19104, "seconds": 20, "rework": false, "findings": 2, "tests_added": 0, "verdict": "PASS", "note": null}
+{"ts": "2026-12-04T00:12:39Z", "issue": 6, "agent": "test-writer", "model": "sonnet", "tokens": 12246, "seconds": 15, "rework": true, "findings": 0, "tests_added": 1, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:12:39Z", "issue": 6, "agent": "implementer", "model": "sonnet", "tokens": 9402, "seconds": 17, "rework": true, "findings": 0, "tests_added": 0, "verdict": null, "note": null}
+{"ts": "2026-12-04T00:13:03Z", "issue": 6, "agent": "code-reviewer", "model": "haiku", "tokens": 19002, "seconds": 20, "rework": true, "findings": 3, "tests_added": 0, "verdict": "REQUEST_CHANGES", "note": "only finding: PR body file missing at review time; added after"}
