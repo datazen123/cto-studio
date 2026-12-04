@@ -17,13 +17,13 @@ hooks: block secrets · refuse push to main · run tests after edits · log ever
 | Security review failed on the first pass | 4 / 12 (caught, fixed or blocked) |
 | Your hours per week | **Not measured yet.** Under 15 h if review ≤ 42.5 min/issue at 12 issues/week |
 
-→ [Proof report](proof/REPORT.md) · [Founder summary](proof/FOUNDER_SUMMARY.md) · [Agent evals](studio/evals/README.md) · [Research and sources](docs/research.md)
+→ [Proof report](proof/REPORT.md) · [Sightline rounds](proof/SIGHTLINE_ROUNDS.md) · [Founder summary](proof/FOUNDER_SUMMARY.md) · [Agent evals](studio/evals/README.md) · [Research and sources](docs/research.md)
 
 ## What's here
 
 | Folder | What |
 |---|---|
-| [`studio/`](studio/README.md) | the plugin: 8 agents, 5 skills, 4 hooks, 3 routines, time ledger, evals |
+| [`studio/`](studio/README.md) | the plugin: 9 agents, 6 skills, 4 hooks, metric gate, 3 routines, time ledger, evals |
 | [`sandbox-app/`](sandbox-app/README.md) | synthetic parcel-spend app (FastAPI, DuckDB→BigQuery, React, Gemini/Claude) + 12-issue backlog |
 | [`proof/`](proof/) | runner, per-issue records, stress tests, report |
 
