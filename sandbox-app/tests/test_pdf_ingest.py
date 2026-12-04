@@ -197,9 +197,9 @@ def test_more_than_500_lines_rejected():
 
 
 def test_20_pages_accepted():
-    lines = [_line(i) for i in range(1, 21)]
-    res = _parse(_invoice(lines, total="20.00", per_page=1))  # 20 line pages, total shares the last page
-    assert len(res["lines"]) == 20
+    lines = [_line(i) for i in range(1, 20)]
+    res = _parse(_invoice(lines, total="19.00", per_page=1))  # 19 line pages + total page = 20
+    assert len(res["lines"]) == 19
 
 
 def test_more_than_20_pages_rejected():

@@ -1,0 +1,8 @@
+{
+  "row_prefix": "L-",
+  "separator": " | ",
+  "date_format": "%Y-%m-%d",
+  "columns": {"line_id": 0, "date": 1, "description": 2, "qty": 3, "unit": 4, "amount": 5},
+  "total_label": "Invoice total:",
+  "currency": "USD"
+}
