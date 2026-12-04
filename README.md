@@ -23,7 +23,7 @@ hooks: block secrets · refuse push to main · run tests after edits · log ever
 
 | Folder | What |
 |---|---|
-| [`studio/`](studio/README.md) | the plugin: 8 agents, 5 skills, 4 hooks, 3 routines, time ledger, evals |
+| [`studio/`](studio/README.md) | the plugin: 9 agents, 6 skills, 4 hooks, metric gate, 3 routines, time ledger, evals |
 | [`sandbox-app/`](sandbox-app/README.md) | synthetic parcel-spend app (FastAPI, DuckDB→BigQuery, React, Gemini/Claude) + 12-issue backlog |
 | [`proof/`](proof/) | runner, per-issue records, stress tests, report |
 
