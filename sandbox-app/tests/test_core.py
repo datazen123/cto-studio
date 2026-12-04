@@ -1,6 +1,6 @@
 import pytest
 
-from app import queries
+from app import queries, rating
 from app.explain import explain, verify
 from app.llm import FakeProvider
 from app.rating import billable_weight_lb, dim_weight_lb
@@ -45,6 +45,26 @@ def test_billable_takes_rounded_up_dim():
 
 def test_billable_weight_uses_larger_value():
     assert billable_weight_lb(30.0, 6, 6, 6) == 30
+
+
+def test_actual_billable_rounds_up():
+    assert rating.actual_billable_lb(1.2) == 2
+    assert rating.actual_billable_lb(7.0) == 7
+
+
+def test_dim_excess_rounds_actual_up():
+    # dim 12*12*13/139 -> 14; actual 1.2 -> 2; excess 12
+    assert rating.dim_excess_lb(1.2, 12, 12, 13) == 12
+
+
+def test_dim_excess_tie_is_zero():
+    # dim 7*139*1/139 = 7 exactly; actual 7.0 -> 7; tie
+    assert rating.dim_excess_lb(7.0, 7, 139, 1) == 0
+
+
+def test_dim_excess_zero_when_actual_wins():
+    # dim 1000/139 -> 8; actual 20 -> 20; never negative
+    assert rating.dim_excess_lb(20.0, 10, 10, 10) == 0
 
 
 def test_verify_flags_invented_numbers():

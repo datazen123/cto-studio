@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-03 by Claude (main session)_
+_Last updated: 2026-12-04 by Claude (issue #6 session)_
 
 | Area | State | Note |
 |---|---|---|
@@ -8,6 +8,7 @@ _Last updated: 2026-12-03 by Claude (main session)_
 | Shipped | #2: `/spend/by-carrier` end_date now inclusive | PR body in proof/prs/issue-2.md, not merged |
 | Shipped | #3: dim weight now rounds up to the next whole pound | PR body in proof/prs/issue-3.md, not merged |
 | Shipped | #5: `GET /spend/surcharges` per-carrier fee breakdown and surcharge share | PR body in proof/prs/issue-5.md, not merged |
+| Shipped | #6: `GET /reports/dim-weight` shipments billed on dim weight (count, spend, share, top 10 by excess lb) | PR body in proof/prs/issue-6.md, not merged |
 | Blocked | #4: CSV money formats parsed; draft PR body in proof/prs/issue-4.md. Code review wants an extra-fields fix and security review FAILed on existing tenancy bugs | needs human |
 | In progress | agent evals; proof run of 12 backlog issues | |
 | Blocked | — | |

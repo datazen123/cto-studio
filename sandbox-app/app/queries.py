@@ -37,6 +37,18 @@ QUERIES: dict[str, str] = {
         GROUP BY carrier
         ORDER BY total DESC
     """,
+    "dim_weight_rows": """
+        SELECT shipment_id,
+               actual_weight_lb,
+               length_in,
+               width_in,
+               height_in,
+               total_charge
+        FROM shipments
+        WHERE tenant_id = $tenant_id
+          AND ship_date >= $start_date
+          AND ship_date <= $end_date
+    """,
     "spend_by_month": """
         SELECT strftime(ship_date, '%Y-%m') AS month,
                COUNT(*) AS shipments,

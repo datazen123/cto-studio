@@ -1,7 +1,7 @@
 """Parcel Spend API (SYNTHETIC test product)."""
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,6 +12,7 @@ from app.db import get_conn
 from app.explain import explain
 from app.ingest import IngestError, parse_csv
 from app.llm import get_provider
+from app.rating import dim_excess_lb
 
 app = FastAPI(title="Parcel Spend (synthetic)", version="0.1.0")
 app.add_middleware(
@@ -54,6 +55,34 @@ def spend_surcharges(
         queries.get("spend_surcharges"),
         {"tenant_id": tenant, "start_date": start_date, "end_date": end_date},
     )
+
+
+@app.get("/reports/dim-weight")
+def report_dim_weight(
+    start_date: date = date(2026, 1, 1),
+    end_date: date = date(2026, 12, 31),
+    tenant: str = Depends(current_tenant),
+) -> dict:
+    """Shipments billed on dimensional weight (dim strictly above rounded-up actual)."""
+    rows = _rows(
+        queries.get("dim_weight_rows"),
+        {"tenant_id": tenant, "start_date": start_date, "end_date": end_date},
+    )
+    hits = []
+    spend = Decimal("0")
+    for r in rows:
+        excess = dim_excess_lb(r["actual_weight_lb"], r["length_in"], r["width_in"], r["height_in"])
+        if excess > 0:
+            hits.append((r["shipment_id"], excess))
+            spend += Decimal(r["total_charge"])
+    share = Decimal(len(hits) * 100) / len(rows) if rows else Decimal("0")
+    hits.sort(key=lambda h: (-h[1], h[0]))
+    return {
+        "count": len(hits),
+        "spend": str(spend.quantize(Decimal("0.01"))),
+        "share_pct": str(share.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)),
+        "top": [{"shipment_id": s, "excess_lb": e} for s, e in hits[:10]],
+    }
 
 
 @app.get("/spend/by-month")
